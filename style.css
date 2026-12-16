@@ -154,3 +154,5 @@ h1{font-weight:800}
 
 .scancta{display:flex;align-items:center;gap:12px;padding:14px;margin:4px 0 14px;border-radius:16px;background:var(--acc-soft);border:1px solid var(--line);color:var(--ink);text-decoration:none}
 .scancta .scan-ic{font-size:28px}.scancta b{display:block;font-size:16px}.scancta small{display:block;color:var(--mut);font-size:13px;margin-top:2px}.scancta .sp{flex:1}
+/* bụng phẳng */
+a.card .bar i{transition:width .3s}
