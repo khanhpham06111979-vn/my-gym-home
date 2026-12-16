@@ -58,6 +58,18 @@ function blDayCard(k) {
   return `<a class="card" href="#/belly" style="display:block;text-decoration:none;color:inherit"><div class="row"><b style="font-size:24px;color:${d.col}">${d.s}</b><span class="sub">/ 100 chỉ số bụng phẳng · ${d.lbl}</span><span class="sp"></span><span class="sub">Chi tiết ›</span></div><div class="bar"><i style="width:${d.s}%;background:${d.col}"></i></div>${d.R.length ? `<div class="sub">${d.R.slice(0, 3).map(r => '⚠️ ' + esc(r)).join('<br>')}</div>` : '<div class="sub">Hôm nay chưa có điểm trừ nào. Giữ vững nhé.</div>'}</a>`;
 }
 
+const BL_PLAN = [
+  { id: 'stomach-vacuum', name: 'Vacuum bụng, sáng khi đói', txt: '5 lần × 15 đến 20 giây', sets: 5, q: 'Vacuum bụng hóp bụng stomach vacuum' },
+  { id: 'plank', name: 'Plank', txt: '3 hiệp × 30 đến 60 giây', sets: 3, q: 'Plank' },
+  { id: 'dead-bug', name: 'Bọ chết (dead bug)', txt: '3 hiệp × 10', sets: 3, q: 'Dead bug bài tập bọ chết' },
+  { id: 'side-plank', name: 'Plank nghiêng', txt: '2 hiệp mỗi bên × 20 đến 30 giây (ghi mỗi bên là 1)', sets: 4, q: 'Side plank plank nghiêng' },
+  { id: 'bird-dog', name: 'Chó chim (bird dog)', txt: '3 hiệp × 10', sets: 3, q: 'Bird dog chó chim' },
+  { id: 'leg-raise', name: 'Nâng chân nằm', txt: '3 hiệp × 10 đến 12', sets: 3, q: 'Nâng chân nằm leg raise' }];
+function blStrip() {
+  const lg = (S.belly && S.belly.log) || {}, ds = Array.from({ length: 7 }, (_, i) => dk(Date.now() - (6 - i) * DAY));
+  return `<div class="row mt" style="gap:6px">${ds.map(d => { const l = lg[d] || {}, n = BL_PLAN.filter(p => (l[p.id] || 0) >= p.sets).length, any = BL_PLAN.some(p => l[p.id] > 0); return `<div style="flex:1;text-align:center"><div style="height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700;background:${n >= 4 ? 'var(--acc)' : any ? 'var(--line)' : 'transparent'};border:1px solid var(--line)">${any ? n + '/6' : '·'}</div><div class="sub" style="font-size:11px">${['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][new Date(d + 'T12:00').getDay()]}</div></div>`; }).join('')}</div>`;
+}
+
 /* ---- Vòng eo ---- */
 const blH = () => (S.profile && S.profile.height) || 166;
 const blGoalW = () => { const g = S.belly && S.belly.goal; return g > 0 ? g : Math.min(Math.round(blH() * 0.5), (S.profile && S.profile.sex === 'f') ? 80 : 90); };
@@ -65,8 +77,8 @@ const blWaist = () => S.body.filter(b => b.waist > 0).sort((a, b) => a.date - b.
 function blWeek() {
   const a = weekStart(Date.now()), ws = weekStats(a), now = Date.now(), days = [];
   for (let t = a; t <= now; t += DAY) days.push(dk(t));
-  const ss = S.sessions.filter(x => x.date >= a && x.date < a + 7 * DAY), core = ss.filter(s => s.exs.some(e => (exOf(e.id) || {}).g === 'Core')).length;
-  const chk = (S.belly && S.belly.chk) || {}, vac = new Set(days.filter(d => (chk[d] || {}).vac)); ss.forEach(s => { if (s.exs.some(e => e.id === 'stomach-vacuum')) vac.add(dk(s.date)); });
+  const lg = (S.belly && S.belly.log) || {}, ss = S.sessions.filter(x => x.date >= a && x.date < a + 7 * DAY), coreD = new Set(ss.filter(s => s.exs.some(e => (exOf(e.id) || {}).g === 'Core')).map(s => dk(s.date))); days.forEach(d => { const l = lg[d] || {}; if (Object.keys(l).filter(k => k !== 'stomach-vacuum' && l[k] > 0).length >= 2) coreD.add(d); }); const core = coreD.size;
+  const chk = (S.belly && S.belly.chk) || {}, vac = new Set(days.filter(d => (chk[d] || {}).vac || ((lg[d] || {})['stomach-vacuum'] || 0) > 0)); ss.forEach(s => { if (s.exs.some(e => e.id === 'stomach-vacuum')) vac.add(dk(s.date)); });
   const sug = days.filter(d => foodOf(d).length).map(d => (blDay(d) || {}).su || 0), sugOk = sug.filter(v => v <= 25).length;
   const slp = days.filter(d => (chk[d] || {}).slp).length, wt = days.filter(d => (S.water[d] || 0) >= targets().water * 0.85).length;
   return { cardio: ws.cardioMin, str: ws.sessions, core, vac: vac.size, sugOk, sugN: sug.length, slp, wt, nd: days.length };
@@ -78,7 +90,7 @@ function vBelly() {
   const W = blWeek(), pct = (v, m) => Math.min(100, Math.round(v / m * 100)), row = (ic, t, v, m, u = '') => `<div class="mt"><div class="row"><span>${ic} ${t}</span><span class="sp"></span><b>${round(v, 0)}${u} / ${m}${u}</b></div><div class="bar"><i style="width:${pct(v, m)}%;${v >= m ? 'background:#2FA84F' : ''}"></i></div></div>`;
   const d = blDay(td), pts = wa.slice(-12).map(b => ({ x: fmtD(b.date), y: b.waist }));
   const eat = [['Đường thêm dưới 25g mỗi ngày', 'Trà sữa full đường 1 ly đã 40 đến 60g. Chọn không đường, ít đường, hoặc trà, cà phê đen.'], ['Ăn theo thứ tự: rau, đạm, rồi tinh bột', 'Đổi dần cơm trắng sang cơm gạo lứt hoặc khoai. Đường huyết lên chậm, mỡ bụng không bị khóa.'], ['Đừng ăn quá no một bữa', 'Dừng ở mức no 80%. Nhai chậm (khoảng 20 lần mỗi miếng), không dùng ống hút.'], ['Uống đủ 1,5 đến 2 lít nước lọc, rải đều', 'Không uống ừng ực trong bữa. Giảm nước có gas và đồ ăn mặn.'], ['Cà phê tối đa 2 ly, trước 14h; tối ăn nhẹ, ngủ trước 23h', 'Ngủ muộn và caffeine nhiều làm cortisol cao, mỡ tích quanh rốn.'], ['Không nhịn cả ngày rồi ăn bù buổi tối', 'Ăn kiêng cực đoan làm cơ thể stress. Riêng bạn có gút, nhịn đói dài còn dễ làm acid uric tăng.']];
-  const plan = [['stomach-vacuum', 'Vacuum bụng, sáng khi đói', '5 lần × 15 đến 20 giây'], ['plank', 'Plank', '3 hiệp × 30 đến 60 giây'], ['dead-bug', 'Bọ chết', '3 hiệp × 10'], ['side-plank', 'Plank nghiêng', '2 hiệp mỗi bên × 20 đến 30 giây'], ['bird-dog', 'Chó chim', '3 hiệp × 10'], ['leg-raise', 'Nâng chân nằm', '3 hiệp × 10 đến 12']];
+  const plan = BL_PLAN, lg = (S.belly.log = S.belly.log || {})[td] || {};
   const hasR = S.routines.some(r => r.id === 'belly');
   return `${head('Bụng phẳng', '#/progress')}
   <div class="card"><div class="row"><b style="font-size:28px">${last ? last.waist + ' cm' : '—'}</b><span class="sub">vòng eo${last ? ' (' + fmtD(last.date) + ')' : ''}</span><span class="sp"></span><span class="sub">Mục tiêu ${goal} cm</span></div>
@@ -86,9 +98,9 @@ function vBelly() {
   <div class="grid2 mt"><div><label>Số đo mới (cm)</label><input id="bl-w" inputmode="decimal" placeholder="vd: 88"></div><div><label>Mục tiêu (cm)</label><input id="bl-g" inputmode="decimal" value="${goal}"></div></div><div class="grid2 mt"><button class="btn pri" data-a="blAddW">Lưu số đo</button><button class="btn" data-a="blSetG">Đặt mục tiêu</button></div>
   <div class="sub mt">Mục tiêu mặc định = nửa chiều cao (${h} cm → ${Math.round(h / 2)} cm), giảm thực tế khoảng 0,5 đến 1 cm mỗi tuần.</div></div>
   <h2>Chỉ số bụng hôm nay</h2>${d ? `<div class="card"><div class="row"><b style="font-size:28px;color:${d.col}">${d.s}</b><span class="sub">/ 100 · ${d.lbl}</span></div><div class="bar"><i style="width:${d.s}%;background:${d.col}"></i></div>${d.R.length ? d.R.map(r => `<div class="sub">⚠️ ${esc(r)}</div>`).join('') : '<div class="sub">Chưa có điểm trừ nào. Giữ vững nhé.</div>'}<div class="sub mt">Tính từ món đã ghi trong mục Ăn uống: đường, muối, đồ có gas, tinh bột trắng, caffeine, rượu bia, bữa quá no, ăn khuya, đạm.</div></div>` : '<div class="card"><div class="sub">Chưa ghi món nào hôm nay. Ghi bữa ăn ở mục Ăn uống để có chỉ số.</div><a class="btn block mt" href="#/food">Đi tới Ăn uống</a></div>'}
-  <h2>Việc làm mỗi ngày</h2><div class="card"><div class="row"><button class="btn ${chk.vac ? 'pri' : ''} sp" data-a="blTog" data-k="vac">${chk.vac ? '✅' : '⬜'} Vacuum sáng nay</button><button class="btn ${chk.slp ? 'pri' : ''} sp" data-a="blTog" data-k="slp">${chk.slp ? '✅' : '⬜'} Ngủ trước 23h</button></div></div>
+  <h2>Thói quen hôm nay</h2><div class="card"><div class="row"><button class="btn ${chk.slp ? 'pri' : ''} sp" data-a="blTog" data-k="slp">${chk.slp ? '✅' : '⬜'} Ngủ trước 23h</button></div></div>
   <h2>Mục tiêu tuần này</h2><div class="card">${row('🚶', 'Cardio nhẹ vừa (đi bộ nhanh, đạp xe)', W.cardio, 150, ' phút')}${row('🏋️', 'Buổi tập sức mạnh', W.str, 3)}${row('🎯', 'Buổi tập có core', W.core, 2)}${row('🫁', 'Ngày vacuum', W.vac, 5)}${row('🍬', 'Ngày đường dưới 25g', W.sugOk, Math.max(5, W.sugN) > 5 ? 5 : 5)}${row('💧', 'Ngày uống đủ nước', W.wt, 5)}${row('😴', 'Đêm ngủ trước 23h', W.slp, 5)}<div class="sub mt">Cardio 150 phút một tuần và tập sức mạnh giúp giảm mỡ nội tạng. Gập bụng đơn thuần không giảm mỡ bụng.</div></div>
-  <h2>Bài tập cho vòng bụng</h2><div class="card">${plan.map(p => `<div class="item"><div class="sp"><b>${p[1]}</b><div class="sub">${p[2]}</div></div></div>`).join('')}<button class="btn ${hasR ? '' : 'pri'} block mt" data-a="blRoutine">${hasR ? '▶️ Mở buổi tập Bụng phẳng' : '➕ Tạo buổi tập “Bụng phẳng”'}</button><a class="btn block mt" href="#/cardio">🚶 Ghi cardio</a>
+  <h2>Tập hôm nay</h2><div class="card">${plan.map(p => { const done = lg[p.id] || 0, ok = done >= p.sets; return `<div class="item" style="align-items:center"><div class="sp"><b>${ok ? '✅ ' : ''}${p.name}</b><div class="sub">${p.txt} · <a href="${ytUrl(p.q)}" target="_blank" rel="noopener">▶️ Xem clip hướng dẫn</a></div></div><button class="btn sm" data-a="blSet" data-id="${p.id}" data-d="-1" aria-label="Bớt một">−</button><b style="min-width:46px;text-align:center">${done}/${p.sets}</b><button class="btn sm ${ok ? '' : 'pri'}" data-a="blSet" data-id="${p.id}" data-d="1" aria-label="Thêm một">+</button></div>`; }).join('')}<div class="sub mt">Bấm + sau mỗi hiệp (hoặc mỗi lần vacuum) để ghi nhận hôm nay. Bạn có thể xem lại 7 ngày gần nhất bên dưới.</div>${blStrip()}<button class="btn ${hasR ? '' : 'pri'} block mt" data-a="blRoutine">${hasR ? '▶️ Mở buổi tập Bụng phẳng' : '➕ Tạo buổi tập “Bụng phẳng”'}</button><a class="btn block mt" href="#/cardio">🚶 Ghi cardio</a>
   <div class="sub mt">Vacuum: thở ra hết, hóp bụng vào sát cột sống, giữ 15 đến 20 giây, làm lúc bụng đói. Không làm khi đang tăng huyết áp chưa kiểm soát, đang có thoát vị, đau bụng hoặc đang mang thai. Đau thì dừng.</div></div>
   <h2>Ăn thế nào cho bụng xẹp</h2><div class="card">${eat.map(e => `<div class="item"><div class="sp"><b>${esc(e[0])}</b><div class="sub">${esc(e[1])}</div></div></div>`).join('')}</div>
   <div class="ins"><b>Lưu ý trung thực</b><div class="sub">Không giảm mỡ riêng một vùng bằng bài tập bụng. Vòng eo giảm khi bạn thiếu calo nhẹ, đi bộ đều, tập sức mạnh, ngủ đủ và bớt đường, rượu bia. Vài cm giảm nhanh trong 2 tuần thường là bớt đầy hơi và giữ nước, không phải mỡ. Điểm và mốc ở đây là tham khảo, không thay lời khuyên bác sĩ, nhất là với bạn có gút và gan nhiễm mỡ.</div></div>`;
@@ -97,6 +109,10 @@ function vBelly() {
 const BA = {
   blAddW() { const v = num($('#bl-w').value); if (!(v >= 40 && v <= 200)) return toast('Nhập số đo từ 40 đến 200 cm'); S.body.push({ id: uid(), date: Date.now(), waist: v }); save(); toast('Đã lưu'); rerender(); },
   blSetG() { const v = num($('#bl-g').value); if (!(v >= 50 && v <= 150)) return toast('Mục tiêu từ 50 đến 150 cm'); (S.belly = S.belly || {}).goal = v; save(); toast('Đã đặt mục tiêu'); rerender(); },
+  blSet(el) {
+    S.belly = S.belly || {}; const lg = (S.belly.log = S.belly.log || {}), d = dk(), id = el.dataset.id; lg[d] = lg[d] || {}; const v = Math.max(0, Math.min(20, (lg[d][id] || 0) + (+el.dataset.d || 0))); if (v) lg[d][id] = v; else delete lg[d][id];
+    const ks = Object.keys(lg).sort(); while (ks.length > 120) delete lg[ks.shift()]; save(); rerender();
+  },
   blTog(el) { S.belly = S.belly || {}; const c = (S.belly.chk = S.belly.chk || {}), d = dk(), k = el.dataset.k; c[d] = c[d] || {}; c[d][k] = c[d][k] ? 0 : 1; const ks = Object.keys(c).sort(); while (ks.length > 120) delete c[ks.shift()]; save(); rerender(); },
   blRoutine() {
     if (!S.routines.some(r => r.id === 'belly')) S.routines.push({ id: 'belly', name: 'Bụng phẳng', sub: 'Vacuum · Plank · Bọ chết · Core', ex: [{ id: 'stomach-vacuum', sets: 5 }, { id: 'plank', sets: 3 }, { id: 'dead-bug', sets: 3 }, { id: 'side-plank', sets: 2 }, { id: 'bird-dog', sets: 3 }, { id: 'leg-raise', sets: 3 }] });
