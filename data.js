@@ -63,6 +63,21 @@ const DEFAULT_ROUTINES = [
   { id: 'legs', name: 'Chân & Core', sub: 'Đùi · Mông · Bụng', main: 1, ex: [
     { id: 'leg-press', sets: 4 }, { id: 'leg-curl', sets: 3 }, { id: 'leg-ext', sets: 3 },
     { id: 'glute-bridge', sets: 3 }, { id: 'calf-raise', sets: 3 }, { id: 'plank', sets: 3 } ] },
+  { id: 'rk-push', seed: 1, name: 'Dàn đa năng: Đẩy', sub: 'Ngực · Vai · Tay sau · Smith và cáp', ex: [
+    { id: 'mr-smith-bench', sets: 4 }, { id: 'mr-db-incline', sets: 3 }, { id: 'mr-cable-fly-low-high', sets: 3 },
+    { id: 'mr-smith-press', sets: 3 }, { id: 'mr-cable-lateral', sets: 3 }, { id: 'mr-pushdown-rope', sets: 3 } ] },
+  { id: 'rk-pull', seed: 1, name: 'Dàn đa năng: Kéo', sub: 'Lưng · Vai sau · Tay trước · cáp', ex: [
+    { id: 'lat-pulldown', sets: 4 }, { id: 'mr-cable-row-wide', sets: 3 }, { id: 'mr-cable-row-single', sets: 3 },
+    { id: 'straight-arm', sets: 3 }, { id: 'mr-cable-reardelt', sets: 3 }, { id: 'mr-cable-curl-bar', sets: 3 }, { id: 'mr-cable-hammer', sets: 2 } ] },
+  { id: 'rk-legs', seed: 1, name: 'Dàn đa năng: Chân và mông', sub: 'Smith squat · Hip thrust · Cáp', ex: [
+    { id: 'mr-smith-squat', sets: 4 }, { id: 'mr-hipthrust', sets: 3 }, { id: 'mr-db-rdl', sets: 3 }, { id: 'leg-ext', sets: 3 },
+    { id: 'leg-curl', sets: 3 }, { id: 'mr-cable-glute', sets: 2 }, { id: 'mr-smith-calf', sets: 3 } ] },
+  { id: 'rk-full', seed: 1, name: 'Dàn đa năng: Toàn thân 45 phút', sub: 'Khi ít thời gian · 7 bài', ex: [
+    { id: 'mr-smith-squat', sets: 3 }, { id: 'mr-smith-bench', sets: 3 }, { id: 'mr-cable-row-wide', sets: 3 }, { id: 'mr-smith-press', sets: 2 },
+    { id: 'mr-cable-curl-bar', sets: 2 }, { id: 'mr-pushdown-rope', sets: 2 }, { id: 'mr-cable-crunch', sets: 3 } ] },
+  { id: 'rk-core', seed: 1, name: 'Dàn đa năng: Core cáp và Landmine', sub: 'Bụng · Xoay · Chống xoay', ex: [
+    { id: 'mr-cable-crunch', sets: 3 }, { id: 'mr-woodchop-high', sets: 3 }, { id: 'mr-pallof', sets: 3 }, { id: 'mr-landmine-twist', sets: 3 },
+    { id: 'mr-hanging-knee', sets: 3 }, { id: 'plank', sets: 3 }, { id: 'stomach-vacuum', sets: 5 } ] },
   { id: 'home', seed: 1, name: 'Tại nhà: lò xo và con lăn', sub: 'Gậy lò xo 20 kg · Con lăn bụng', ex: [
     { id: 'twister-chest', sets: 3 }, { id: 'twister-shoulder', sets: 3 }, { id: 'twister-biceps', sets: 3 },
     { id: 'twister-triceps', sets: 3 }, { id: 'ab-roller', sets: 3 }, { id: 'plank', sets: 3 } ] },
@@ -1335,6 +1350,62 @@ const MARKERS = [
   X('band-curl', 'Cuốn dây kháng lực (tay trước)', 'Tay trước', 'bw', 12, 20, 'Giẫm dây, khuỷu sát thân, cuốn lên vai chậm, hạ chậm.');
   X('band-pushdown', 'Ép dây kháng lực xuống (tay sau)', 'Tay sau', 'bw', 12, 20, 'Dây móc cao, khuỷu sát thân, duỗi thẳng tay xuống và siết tay sau.');
   X('stomach-vacuum', 'Vacuum bụng (hóp bụng, lúc đói)', 'Core', 'time', 15, 20, 'Đứng hoặc quỳ chống tay, thở ra hết, hóp bụng vào sát cột sống, giữ 15 đến 20 giây, thở nông. Làm 5 lần lúc bụng đói. Nhập số giây mỗi lần.');
+  X('mr-smith-bench', 'Đẩy ngực nằm ngang trên Smith (Smith bench press)', 'Ngực', 'machine', 8, 12, 'Đặt ghế phẳng, mắt thẳng dưới thanh. Ép bả vai về sau, hạ thanh xuống ngực dưới, đẩy lên thẳng. Gài chốt an toàn ở mức ngang ngực trước khi tập.');
+  X('mr-smith-incline', 'Đẩy ngực dốc lên trên Smith (Smith incline press)', 'Ngực', 'machine', 8, 12, 'Ghế dốc 30 đến 45 độ, hạ thanh xuống ngực trên (gần xương đòn), khuỷu khoảng 45 độ so với thân. Gài chốt an toàn.');
+  X('mr-barbell-bench', 'Đẩy ngực tạ đòn nằm ngang (barbell bench press)', 'Ngực', 'machine', 6, 10, 'Đặt thanh trên móc J, thanh an toàn thấp hơn ngực. Chân đạp sàn, bả vai siết, hạ thanh chạm ngực dưới rồi đẩy. Nên tập có người bảo hộ hoặc dùng thanh an toàn.');
+  X('mr-db-bench', 'Đẩy ngực tạ đơn nằm (dumbbell bench press)', 'Ngực', 'db', 8, 12, 'Nằm ghế phẳng, hạ hai tạ ngang ngực, khuỷu 45 độ, đẩy lên khép nhẹ. Kiểm soát lúc hạ.');
+  X('mr-db-incline', 'Đẩy ngực tạ đơn ghế dốc (incline dumbbell press)', 'Ngực', 'db', 8, 12, 'Ghế dốc 30 độ, đẩy tạ lên trên ngực trên, không nhún vai. Hạ chậm 2 đến 3 giây.');
+  X('mr-db-fly', 'Ép ngực tạ đơn nằm (dumbbell fly)', 'Ngực', 'db', 10, 15, 'Khuỷu hơi gập cố định, mở tạ ra hai bên đến khi căng ngực, khép lại như ôm cây. Dùng tạ nhẹ.');
+  X('mr-cable-fly-mid', 'Ép ngực cáp ngang (cable fly)', 'Ngực', 'machine', 10, 15, 'Hai ròng rọc ngang vai, bước một bước ra trước, khuỷu hơi gập, kéo hai tay khép trước ngực rồi siết 1 giây.');
+  X('mr-cable-fly-low-high', 'Ép ngực cáp từ thấp lên cao (low-to-high fly)', 'Ngực', 'machine', 10, 15, 'Ròng rọc thấp nhất, kéo hai tay chéo lên trước mặt ngang cằm. Nhấn ngực trên, thân thẳng.');
+  X('mr-cable-fly-high-low', 'Ép ngực cáp từ cao xuống thấp (high-to-low fly)', 'Ngực', 'machine', 10, 15, 'Ròng rọc cao nhất, kéo hai tay chéo xuống trước bụng dưới. Nhấn ngực dưới, thân hơi nghiêng trước.');
+  X('mr-lat-close', 'Kéo xà cáp tay hẹp, tay cầm chữ V (close-grip pulldown)', 'Lưng', 'machine', 8, 12, 'Ngồi vững, ngực ưỡn nhẹ, kéo tay cầm về ngực trên, khuỷu sát thân, siết lưng 1 giây rồi thả chậm.');
+  X('mr-lat-underhand', 'Kéo xà cáp tay ngửa (underhand pulldown)', 'Lưng', 'machine', 8, 12, 'Tay ngửa rộng bằng vai, kéo xuống ngực trên. Dùng cả lưng và tay trước, không giật người.');
+  X('mr-cable-row-wide', 'Chèo cáp ngồi tay cầm rộng (seated cable row)', 'Lưng', 'machine', 8, 12, 'Ngồi thẳng, chân đạp bàn, kéo tay cầm về bụng, bả vai siết về sau, thả chậm cho căng lưng. Không ngả người quá nhiều.');
+  X('mr-cable-row-single', 'Chèo cáp một tay (single-arm cable row)', 'Lưng', 'machine', 10, 12, 'Một tay cầm tay cầm D, thân thẳng, kéo khuỷu về sau sát sườn, xoay nhẹ thân khi kéo. Làm đủ hai bên.');
+  X('mr-smith-row', 'Chèo thanh Smith cúi người (Smith bent-over row)', 'Lưng', 'machine', 8, 12, 'Cúi người 45 độ, lưng thẳng, kéo thanh về bụng dưới, khuỷu sát thân. Giữ cổ trung tính.');
+  X('mr-barbell-row', 'Chèo tạ đòn cúi người (barbell row)', 'Lưng', 'machine', 6, 10, 'Gập hông, lưng phẳng, kéo thanh về rốn, siết bả vai. Nếu đau lưng dưới thì dùng Smith hoặc ghế tựa.');
+  X('mr-rack-pull', 'Kéo tạ đòn từ mốc cao (rack pull)', 'Lưng', 'machine', 5, 8, 'Đặt thanh trên móc ngang gối, giữ lưng phẳng, đứng thẳng bằng hông, siết mông phía trên. Khởi đầu nhẹ.');
+  X('mr-rdl-barbell', 'Deadlift chân thẳng tạ đòn (Romanian deadlift)', 'Lưng', 'machine', 8, 12, 'Thanh sát đùi, đẩy hông ra sau, gối hơi gập, hạ đến dưới gối, lưng phẳng, đứng lên bằng hông.');
+  X('mr-chinup', 'Hít xà tay ngửa (chin-up)', 'Lưng', 'bw', 4, 10, 'Tay ngửa rộng bằng vai, kéo cằm qua xà, hạ chậm. Dùng dây hỗ trợ hoặc nhảy lên nếu chưa đủ sức.');
+  X('mr-hang', 'Treo người trên xà (dead hang)', 'Lưng', 'time', 20, 45, 'Treo hai tay, bả vai kéo nhẹ xuống, thở đều. Tốt cho cổ tay, vai và lực nắm.');
+  X('mr-cable-shrug', 'Nhún vai cáp (cable shrug)', 'Vai', 'machine', 12, 15, 'Ròng rọc thấp, tay cầm hai bên, nhún vai thẳng lên tai, giữ 1 giây, thả chậm.');
+  X('mr-smith-press', 'Đẩy vai ngồi trên Smith (Smith shoulder press)', 'Vai', 'machine', 8, 12, 'Ghế dựng gần thẳng đứng, hạ thanh đến ngang cằm rồi đẩy lên, không ưỡn lưng. Gài chốt an toàn.');
+  X('mr-db-press', 'Đẩy vai tạ đơn ngồi (dumbbell shoulder press)', 'Vai', 'db', 8, 12, 'Ghế thẳng đứng, đẩy hai tạ lên trên đầu, khuỷu hơi trước thân, hạ chậm đến ngang tai.');
+  X('mr-cable-lateral', 'Nâng vai bên cáp một tay (cable lateral raise)', 'Vai', 'machine', 12, 15, 'Ròng rọc thấp, tay xa ròng rọc cầm tay cầm, nâng ngang vai với khuỷu hơi gập, hạ chậm. Làm đủ hai bên.');
+  X('mr-cable-front', 'Nâng vai trước cáp (cable front raise)', 'Vai', 'machine', 10, 15, 'Quay lưng vào ròng rọc thấp, kéo dây thừng hoặc thanh thẳng lên ngang mắt, không đung đưa.');
+  X('mr-cable-reardelt', 'Mở vai sau cáp bắt chéo (cable rear delt fly)', 'Vai', 'machine', 12, 15, 'Hai ròng rọc ngang vai, tay phải nắm dây trái và ngược lại, kéo mở rộng sang hai bên với khuỷu hơi gập.');
+  X('mr-cable-upright', 'Kéo thẳng đứng cáp (cable upright row)', 'Vai', 'machine', 10, 15, 'Thanh thẳng ròng rọc thấp, kéo lên đến ngang ngực, khuỷu cao hơn tay, không nâng quá cao nếu đau vai.');
+  X('mr-cable-extrot', 'Xoay ngoài vai cáp (cable external rotation)', 'Vai', 'machine', 12, 15, 'Ròng rọc ngang khuỷu, khuỷu sát sườn, xoay cẳng tay ra ngoài, tạ rất nhẹ. Tốt cho khớp vai.');
+  X('mr-cable-curl-bar', 'Cuốn tay trước cáp thanh thẳng/cong (cable curl)', 'Tay trước', 'machine', 10, 15, 'Ròng rọc thấp, khuỷu sát thân, cuốn lên đến ngực, hạ chậm. Không đung đưa người.');
+  X('mr-cable-hammer', 'Cuốn tay trước cáp dây thừng kiểu búa (rope hammer curl)', 'Tay trước', 'machine', 10, 15, 'Dây thừng ròng rọc thấp, hai bàn tay đối nhau, cuốn lên rồi tách dây ra cuối. Nhấn cơ cánh tay trước.');
+  X('mr-cable-curl-high', 'Cuốn tay trước cáp ròng rọc cao (double biceps pose)', 'Tay trước', 'machine', 10, 15, 'Hai ròng rọc ngang vai, đứng giữa, cuốn hai tay về hai bên đầu như tư thế khoe bắp, siết 1 giây.');
+  X('mr-barbell-curl', 'Cuốn tạ đòn (barbell curl)', 'Tay trước', 'machine', 8, 12, 'Đứng thẳng, khuỷu sát thân, cuốn lên ngực, hạ chậm. Không ngả người ra sau.');
+  X('mr-pushdown-rope', 'Ép dây thừng xuống tay sau (rope pushdown)', 'Tay sau', 'machine', 10, 15, 'Ròng rọc cao, khuỷu sát sườn, duỗi tay xuống và tách dây ra cuối, siết tay sau 1 giây.');
+  X('mr-cable-overhead-ext', 'Duỗi tay sau qua đầu cáp (overhead triceps extension)', 'Tay sau', 'machine', 10, 15, 'Quay lưng vào ròng rọc, dây thừng qua đầu, khuỷu chụm, duỗi thẳng tay ra trước. Tốt cho đầu dài tay sau.');
+  X('mr-cable-kickback', 'Đá ra sau tay sau cáp (cable triceps kickback)', 'Tay sau', 'machine', 12, 15, 'Ròng rọc thấp, thân cúi, khuỷu cố định sát sườn, duỗi tay ra sau rồi siết.');
+  X('mr-smith-cgbench', 'Đẩy ngực tay hẹp trên Smith (close-grip bench)', 'Tay sau', 'machine', 8, 12, 'Tay hẹp hơn vai, khuỷu sát thân, hạ thanh chạm ngực dưới rồi đẩy. Nhấn tay sau và ngực trong.');
+  X('mr-barbell-skull', 'Gập tay sau nằm tạ đòn cong (EZ skullcrusher)', 'Tay sau', 'machine', 8, 12, 'Nằm ghế phẳng, hạ thanh về trán chậm, khuỷu cố định hướng lên trần, duỗi lại. Dùng mức nhẹ.');
+  X('mr-smith-squat', 'Squat trên Smith (Smith squat)', 'Chân', 'machine', 8, 12, 'Chân hơi đưa ra trước thanh, hạ hông đến khi đùi song song sàn, gối theo hướng mũi chân. Gài chốt an toàn.');
+  X('mr-barbell-squat', 'Squat tạ đòn trong khung (barbell back squat)', 'Chân', 'machine', 6, 10, 'Đặt thanh trên lưng trên, chân rộng bằng vai, hạ đến song song, gối theo mũi chân. Gài thanh an toàn thấp hơn điểm thấp nhất.');
+  X('mr-smith-split', 'Squat tách chân trên Smith (Smith split squat)', 'Chân', 'machine', 8, 12, 'Một chân trước một chân sau, hạ thẳng xuống, gối trước không vượt mũi chân quá nhiều. Làm đủ hai bên.');
+  X('mr-bulgarian', 'Squat chân sau gác ghế (Bulgarian split squat)', 'Chân', 'db', 8, 12, 'Gác chân sau lên ghế, cầm tạ đơn hai bên, hạ thẳng xuống, đùi trước song song sàn.');
+  X('mr-smith-calf', 'Nhón gót đứng trên Smith (Smith calf raise)', 'Bắp chân', 'machine', 12, 20, 'Mũi chân trên bục hoặc tạ tròn, nhón lên hết cỡ, giữ 1 giây, hạ chậm cho căng bắp chân.');
+  X('mr-hipthrust', 'Đẩy hông trên ghế với thanh Smith hoặc tạ đòn (hip thrust)', 'Mông', 'machine', 8, 12, 'Lưng trên tựa ghế, thanh trên hông có miếng đệm, đẩy hông lên đến thân thẳng, siết mông 1 giây, cằm hơi cúi.');
+  X('mr-cable-pullthrough', 'Kéo cáp qua chân (cable pull-through)', 'Mông', 'machine', 10, 15, 'Quay lưng vào ròng rọc thấp, dây thừng giữa hai chân, đẩy hông ra sau rồi bật hông về trước siết mông. Lưng phẳng.');
+  X('mr-cable-glute', 'Đá mông ra sau cáp (cable glute kickback)', 'Mông', 'machine', 10, 15, 'Dây quấn cổ chân ròng rọc thấp, tay vịn khung, đá thẳng chân ra sau và siết mông, không ưỡn lưng.');
+  X('mr-cable-abduct', 'Dạng chân cáp (cable hip abduction)', 'Mông', 'machine', 12, 15, 'Dây quấn cổ chân ròng rọc thấp, đứng nghiêng, đưa chân xa ròng rọc ra ngoài, thân thẳng.');
+  X('mr-db-rdl', 'Deadlift chân thẳng tạ đơn (dumbbell RDL)', 'Mông', 'db', 8, 12, 'Cầm tạ trước đùi, đẩy hông ra sau, tạ trượt gần chân, lưng phẳng, đứng lên bằng hông.');
+  X('mr-cable-crunch', 'Gập bụng cáp quỳ (cable crunch)', 'Core', 'machine', 10, 15, 'Quỳ trước ròng rọc cao, dây thừng sát đầu, cuộn thân gập bụng, hông cố định. Siết cơ bụng, không kéo bằng tay.');
+  X('mr-woodchop-high', 'Chặt gỗ cáp từ cao xuống thấp (high-to-low woodchop)', 'Core', 'machine', 10, 12, 'Ròng rọc cao, kéo chéo qua thân xuống đầu gối đối diện, chân vững, xoay từ thân. Đủ hai bên.');
+  X('mr-woodchop-low', 'Chặt gỗ cáp từ thấp lên cao (low-to-high woodchop)', 'Core', 'machine', 10, 12, 'Ròng rọc thấp, kéo chéo từ hông lên qua vai đối diện, siết bụng xiên. Đủ hai bên.');
+  X('mr-pallof', 'Pallof press chống xoay (cable anti-rotation press)', 'Core', 'machine', 10, 12, 'Đứng ngang ròng rọc ngang ngực, đẩy tay ra trước và giữ 2 giây, không để thân xoay. Đủ hai bên.');
+  X('mr-hanging-knee', 'Treo xà nâng gối (hanging knee raise)', 'Core', 'bw', 8, 15, 'Treo hai tay, nâng gối lên ngực, hạ chậm, không đung đưa. Có thể dùng dây hỗ trợ khuỷu nếu cần.');
+  X('mr-hanging-leg', 'Treo xà nâng chân thẳng (hanging leg raise)', 'Core', 'bw', 6, 12, 'Treo hai tay, nâng chân thẳng song song sàn hoặc cao hơn, hạ chậm, siết bụng, không đung đưa.');
+  X('mr-landmine-press', 'Đẩy vai Landmine một tay (landmine press)', 'Vai', 'machine', 8, 12, 'Đầu thanh gắn bệ landmine, đứng chéo, đẩy đầu thanh lên theo đường chéo. Thân thẳng, ít áp lực lên vai.');
+  X('mr-landmine-row', 'Chèo Landmine (landmine row)', 'Lưng', 'machine', 8, 12, 'Dạng chân cạnh thanh, cúi người lưng phẳng, kéo đầu thanh về ngực dưới bằng tay cầm chữ V.');
+  X('mr-landmine-twist', 'Xoay thân Landmine (landmine rotation)', 'Core', 'machine', 10, 12, 'Cầm đầu thanh hai tay ngang ngực, xoay đầu thanh qua hai bên bằng thân, mắt nhìn theo, chân vững.');
+  X('mr-landmine-squat', 'Squat gánh tạ Landmine (landmine goblet squat)', 'Chân', 'machine', 8, 12, 'Cầm đầu thanh sát ngực, hạ squat, ngực thẳng, tạ giúp giữ thân đứng.');
   X('superman', 'Nằm sấp nâng người (superman)', 'Lưng', 'bw', 10, 15, 'Nằm sấp, nâng tay và chân lên cùng lúc, giữ 2 giây, cổ thẳng. Tốt cho lưng dưới.');
   X('side-plank', 'Plank nghiêng', 'Core', 'time', 20, 45, 'Chống khuỷu, thân thẳng từ đầu đến gót, hông nâng cao. Mỗi bên một lần, nhập số giây.');
   // Core
