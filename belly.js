@@ -2,7 +2,7 @@
    chỉ số bụng theo ngày, mục tiêu vòng eo và kế hoạch tập. Chỉ định nghĩa hàm; dùng S, foodOf, macOf... của app.js khi gọi.
    Mọi ngưỡng là mức tham khảo chung, không phải chẩn đoán hay lời khuyên y tế. */
 const BL_GAS = /có gas|\bga\b|soda|coca|pepsi|7 ?up|sprite|fanta|sting|bò húc|red ?bull|nước ngọt|tonic|\bbia\b|beer|champagne|sâm panh|kẹo cao su/i;
-const BL_SALT = /mì gói|mì tôm|mì ly|bim bim|snack|khô |cá mặn|mắm|muối|đồ hộp|kim chi|dưa chua|dưa muối|cà muối|cà pháo|lạp xưởng|chà bông|ruốc|tôm khô|nem chua|xúc xích|thịt nguội|pate|pa tê|chao|tương|cá khô|khô cá|trứng vịt muối|trứng muối|hot dog|giăm bông|jambon|thịt hộp/i;
+const BL_SALT = /mì gói|mì tôm|mì ly|bim bim|snack|khô bò|khô gà|khô heo|khô mực|cá mặn|mắm|muối|đồ hộp|kim chi|dưa chua|dưa muối|cà muối|cà pháo|lạp xưởng|chà bông|ruốc|tôm khô|nem chua|xúc xích|thịt nguội|pate|pa tê|chao|tương|cá khô|khô cá|trứng vịt muối|trứng muối|hot dog|giăm bông|jambon|thịt hộp/i;
 const BL_SWEET = /trà sữa|sữa đặc|nước ép đóng|sốt bbq|tương ớt ngọt|chè|bánh ngọt|kem\b|kem |sinh tố|nước mía|siro|si rô|bánh flan|rau câu|mứt|kẹo|socola|chocolate|donut|bánh quy|oreo|bánh su|cacao|nước ngọt/i;
 const BL_WHITE = /bánh mì|bún|phở|hủ tiếu|\bmì\b|mì |cơm trắng|bánh canh|xôi|bánh bao|miến|bánh cuốn|bánh tráng|nui|bột lọc|bánh ướt|cháo/i;
 

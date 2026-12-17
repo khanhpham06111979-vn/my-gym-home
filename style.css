@@ -156,3 +156,5 @@ h1{font-weight:800}
 .scancta .scan-ic{font-size:28px}.scancta b{display:block;font-size:16px}.scancta small{display:block;color:var(--mut);font-size:13px;margin-top:2px}.scancta .sp{flex:1}
 /* bụng phẳng */
 a.card .bar i{transition:width .3s}
+/* biểu tượng món ăn */
+.fic{width:42px;height:42px;border-radius:50%;background:var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:22px;flex:none;margin-right:10px}
