@@ -158,3 +158,4 @@ h1{font-weight:800}
 a.card .bar i{transition:width .3s}
 /* biểu tượng món ăn */
 .fic{width:42px;height:42px;border-radius:50%;background:var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:22px;flex:none;margin-right:10px}
+.fitem{flex-wrap:wrap;align-items:center}.fitem .sp{flex:1 1 150px;min-width:0}.fq{display:flex;align-items:center;gap:8px;margin-left:auto}.fq b{min-width:54px;text-align:center}.fic{width:38px;height:38px;font-size:20px;margin-right:8px}
