@@ -746,7 +746,7 @@ function vBodyPhotos() {
 const fold = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
 function waterAdd(ml, t, day = foodDay) { S.water[day] = Math.max(0, (S.water[day] || 0) + ml); (S.waterLog[day] = S.waterLog[day] || []).push({ id: uid(), t, ml }); }
 const hitQ = (text, q) => { const t = fold(q).split(/\s+/).filter(Boolean), h = fold(text); return t.every(w => h.includes(w)); };
-const foodPool = () => [...S.customFoods.map(f => ({ ...f, mine: 1 })), ...FOODS];
+const foodPool = () => [...FOODS, ...S.customFoods.map(f => ({ ...f, mine: 1 }))];
 let foodSel = null;
 function openFood(name) {
   const f = foodPool().find(x => x.n === name); if (!f) return; foodSel = f; const lq = (S.lastQty || {})[f.n];
@@ -766,7 +766,7 @@ function foodButtons() {
   if (foodCat === 'drink') all = all.filter(f => f.ml); else if (foodCat === 'alc') all = all.filter(f => f.alc); else if (foodCat === 'snack') all = all.filter(f => f.snk && !f.ml); else if (foodCat === 'mix') all = all.filter(f => f.mix); else if (foodCat === 'sf') all = all.filter(f => f.sf); else if (foodCat === 'flat') all = all.filter(f => blGood(f) && !f.w);
   if (foodCat === 'drink' && S.profile.noSugar) all = [...all].sort((x, y) => (y.sf ? 1 : 0) - (x.sf ? 1 : 0));
   if (q) { const tk = fold(q).split(/\s+/).filter(Boolean), sc = f => { const ws = fold(f.n).split(/[^a-z0-9]+/).filter(Boolean); return tk.reduce((t, k) => t + (ws.includes(k) ? 3 : ws.some(w => w.startsWith(k)) ? 2 : 1), 0); }; all = [...all].sort((x, y) => sc(y) - sc(x)); }
-  const list = (q || foodCat) ? all : all.slice(0, 14);
+  const list = (q || foodCat) ? all : [...all.filter(f => !f.mine).slice(0, 14), ...all.filter(f => f.mine).slice(-8)];
   return list.map(f => `<button class="btn sm" data-a="addFood" data-n="${esc(f.n)}" style="margin:3px 3px 0 0">${f.mine ? '⭐ ' : f.ua && uricHigh() ? '🌿 ' : ''}${esc(f.n)} · ${f.k}</button>`).join('') || '<span class="sub">Không có, hãy thêm món riêng bên dưới.</span>';
 }
 function vFood() {
