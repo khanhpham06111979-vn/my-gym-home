@@ -68,7 +68,7 @@ const DEFAULT_ROUTINES = [
     { id: 'mr-smith-press', sets: 3 }, { id: 'mr-cable-lateral', sets: 3 }, { id: 'mr-pushdown-rope', sets: 3 } ] },
   { id: 'rk-pull', seed: 1, name: 'Dàn đa năng: Kéo', sub: 'Lưng · Vai sau · Tay trước · cáp', ex: [
     { id: 'lat-pulldown', sets: 4 }, { id: 'mr-cable-row-wide', sets: 3 }, { id: 'mr-cable-row-single', sets: 3 },
-    { id: 'straight-arm', sets: 3 }, { id: 'mr-cable-reardelt', sets: 3 }, { id: 'mr-cable-curl-bar', sets: 3 }, { id: 'mr-cable-hammer', sets: 2 } ] },
+    { id: 'straight-arm', sets: 3 }, { id: 'mr-cable-reardelt', sets: 3 }, { id: 'rd-reverse-pec', sets: 3 }, { id: 'mr-cable-curl-bar', sets: 3 }, { id: 'mr-cable-hammer', sets: 2 } ] },
   { id: 'rk-legs', seed: 1, name: 'Dàn đa năng: Chân và mông', sub: 'Smith squat · Hip thrust · Cáp', ex: [
     { id: 'mr-smith-squat', sets: 4 }, { id: 'mr-hipthrust', sets: 3 }, { id: 'mr-db-rdl', sets: 3 }, { id: 'leg-ext', sets: 3 },
     { id: 'leg-curl', sets: 3 }, { id: 'mr-cable-glute', sets: 2 }, { id: 'mr-smith-calf', sets: 3 } ] },
@@ -1434,6 +1434,14 @@ const MARKERS = [
   X('mr-cable-lateral', 'Nâng vai bên cáp một tay (cable lateral raise)', 'Vai', 'machine', 12, 15, 'Ròng rọc thấp, tay xa ròng rọc cầm tay cầm, nâng ngang vai với khuỷu hơi gập, hạ chậm. Làm đủ hai bên.');
   X('mr-cable-front', 'Nâng vai trước cáp (cable front raise)', 'Vai', 'machine', 10, 15, 'Quay lưng vào ròng rọc thấp, kéo dây thừng hoặc thanh thẳng lên ngang mắt, không đung đưa.');
   X('mr-cable-reardelt', 'Mở vai sau cáp bắt chéo (cable rear delt fly)', 'Vai', 'machine', 12, 15, 'Hai ròng rọc ngang vai, tay phải nắm dây trái và ngược lại, kéo mở rộng sang hai bên với khuỷu hơi gập.');
+  X('rd-db-fly', 'Dang tay vai sau cúi người (bent-over rear delt fly)', 'Vai', 'db', 12, 20, 'Cúi người lưng thẳng, tạ nhẹ, khuỷu hơi gập, dang tay lên ngang vai, siết bả vai; không vung người.');
+  X('rd-incline-fly', 'Dang tay vai sau nằm sấp ghế dốc (chest-supported rear fly)', 'Vai', 'db', 12, 20, 'Nằm sấp ghế dốc 30–45°, tạ nhẹ, dang tay sang hai bên; ghế đỡ ngực nên không mượn lực lưng.');
+  X('rd-reverse-pec', 'Máy mở vai sau (reverse pec deck)', 'Vai', 'machine', 12, 20, 'Ngồi úp ngực vào máy, tay nắm cao ngang vai, kéo mở ra sau, siết bả vai rồi thả chậm.');
+  X('rd-cable-single', 'Mở vai sau cáp một tay (single-arm cable rear fly)', 'Vai', 'machine', 12, 20, 'Ròng rọc ngang vai, một tay nắm dây đối diện, kéo ngang ra sau, khuỷu hơi gập, đổi tay.');
+  X('rd-smith-rear', 'Mở vai sau trên Smith (Smith rear delt row)', 'Vai', 'machine', 10, 15, 'Thanh Smith ngang ngực trên, nắm rộng, khuỷu mở ngang 90°, kéo thanh về phía ngực trên, tạ nhẹ.');
+  X('rd-landmine-row', 'Kéo vai sau landmine khuỷu mở', 'Vai', 'machine', 10, 15, 'Cúi người, đầu thanh landmine, kéo khuỷu mở rộng sang ngang về phía ngực, siết vai sau.');
+  X('rd-prone-y', 'Nâng tay chữ Y nằm sấp (prone Y raise)', 'Vai', 'bw', 10, 15, 'Nằm sấp, tay duỗi hình chữ Y, nâng cánh tay lên bằng vai sau và bả vai dưới, không ưỡn lưng.');
+  X('rd-upright-wide', 'Kéo thanh đứng nắm rộng (wide upright row)', 'Vai', 'machine', 10, 15, 'Nắm rộng hơn vai, kéo thanh đến ngang ngực, khuỷu cao hơn tay, dừng nếu đau vai.');
   X('mr-cable-upright', 'Kéo thẳng đứng cáp (cable upright row)', 'Vai', 'machine', 10, 15, 'Thanh thẳng ròng rọc thấp, kéo lên đến ngang ngực, khuỷu cao hơn tay, không nâng quá cao nếu đau vai.');
   X('mr-cable-extrot', 'Xoay ngoài vai cáp (cable external rotation)', 'Vai', 'machine', 12, 15, 'Ròng rọc ngang khuỷu, khuỷu sát sườn, xoay cẳng tay ra ngoài, tạ rất nhẹ. Tốt cho khớp vai.');
   X('mr-cable-curl-bar', 'Cuốn tay trước cáp thanh thẳng/cong (cable curl)', 'Tay trước', 'machine', 10, 15, 'Ròng rọc thấp, khuỷu sát thân, cuốn lên đến ngực, hạ chậm. Không đung đưa người.');
