@@ -1430,6 +1430,7 @@ const MARKERS = [
   X('mr-hang', 'Treo người trên xà (dead hang)', 'Lưng', 'time', 20, 45, 'Treo hai tay, bả vai kéo nhẹ xuống, thở đều. Tốt cho cổ tay, vai và lực nắm.');
   X('mr-cable-shrug', 'Nhún vai cáp (cable shrug)', 'Vai', 'machine', 12, 15, 'Ròng rọc thấp, tay cầm hai bên, nhún vai thẳng lên tai, giữ 1 giây, thả chậm.');
   X('mr-smith-press', 'Đẩy vai ngồi trên Smith (Smith shoulder press)', 'Vai', 'machine', 8, 12, 'Ghế dựng gần thẳng đứng, hạ thanh đến ngang cằm rồi đẩy lên, không ưỡn lưng. Gài chốt an toàn.');
+  X('mr-smith-press-back', 'Đẩy vai sau gáy ngồi trên Smith (Smith behind-the-neck press)', 'Vai', 'machine', 8, 12, 'Ghế dựng thẳng, nắm rộng hơn vai, hạ thanh xuống đến ngang tai/gáy (không sâu hơn), đầu hơi chúi trước, đẩy lên thẳng. Gài chốt an toàn, tạ nhẹ, dừng ngay nếu đau hoặc kẹt vai.');
   X('mr-db-press', 'Đẩy vai tạ đơn ngồi (dumbbell shoulder press)', 'Vai', 'db', 8, 12, 'Ghế thẳng đứng, đẩy hai tạ lên trên đầu, khuỷu hơi trước thân, hạ chậm đến ngang tai.');
   X('mr-cable-lateral', 'Nâng vai bên cáp một tay (cable lateral raise)', 'Vai', 'machine', 12, 15, 'Ròng rọc thấp, tay xa ròng rọc cầm tay cầm, nâng ngang vai với khuỷu hơi gập, hạ chậm. Làm đủ hai bên.');
   X('mr-cable-front', 'Nâng vai trước cáp (cable front raise)', 'Vai', 'machine', 10, 15, 'Quay lưng vào ròng rọc thấp, kéo dây thừng hoặc thanh thẳng lên ngang mắt, không đung đưa.');
