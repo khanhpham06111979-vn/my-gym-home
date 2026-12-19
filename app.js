@@ -217,12 +217,19 @@ function vTrain() {
   }).join('');
   const hist = [...S.sessions].reverse().slice(0, 8).map(s => `<div class="item"><div class="sp"><b>${esc(s.name)}</b><div class="sub">${fmtD(s.date)} ${new Date(s.date).toTimeString().slice(0, 5)} · ${Math.round(s.dur / 60)} phút · ${Math.round(s.vol)} kg tổng tạ${s.feel ? ' · ' + ['😫', '😐', '🙂', '💪'][s.feel - 1] : ''}</div>${s.note ? `<div class="sub">📝 ${esc(s.note)}</div>` : ''}<input type="datetime-local" class="tin" data-in="stime" data-id="${s.id}" value="${dtl(s.date)}" max="${dtl(Date.now())}" aria-label="Giờ bắt đầu"></div><button class="x" data-a="delSession" data-id="${s.id}" aria-label="Xoá">✕</button></div>`).join('');
   return `${head('Tập luyện')}${S.active ? `<div class="banner row"><span class="sp"><b>Đang tập: ${esc(S.active.name)}</b></span><a class="btn pri sm" href="#/workout">Tiếp tục</a></div>` : ''}
-  <div class="sub">Tập lúc nào rảnh cũng được: app gợi ý buổi kế tiếp theo vòng Đẩy → Kéo → Chân.</div><div class="grid2 mt"><a class="btn" href="#/program">📅 Chương trình 4–8 tuần</a><a class="btn" href="#/c25k">🏃 Chạy bộ C25K</a></div><a class="btn block mt" href="#/interval">⏱ Đồng hồ interval (plank dance, cardio)</a>${rs}
+  <input id="tq" class="mt" type="search" placeholder="🔍 Tìm bài tập (vd: vai sau, Smith, plank...)" value="${esc(trainQ)}" data-in="tq" autocomplete="off"><div id="tlist">${trainSearch()}</div>
+  <div class="sub mt">Tập lúc nào rảnh cũng được: app gợi ý buổi kế tiếp theo vòng Đẩy → Kéo → Chân.</div><div class="grid2 mt"><a class="btn" href="#/program">📅 Chương trình 4–8 tuần</a><a class="btn" href="#/c25k">🏃 Chạy bộ C25K</a></div><a class="btn block mt" href="#/interval">⏱ Đồng hồ interval (plank dance, cardio)</a>${rs}
   <a class="btn block mt" href="#/routine/new">+ Tạo buổi tập mới</a><button class="btn block mt" data-a="packOpen">📚 Thêm chương trình mẫu</button>
   <div class="grid2 mt"><a class="btn" href="#/cardio">🏃 Cardio / chạy bộ</a><a class="btn" href="#/exercises">📚 Thư viện bài</a></div>
   <h2>Lịch sử gần đây</h2><div class="card">${hist || '<div class="empty">Chưa có buổi tập nào.</div>'}</div>`;
 }
 
+let trainQ = '';
+function trainSearch() {
+  const q = fold(trainQ.trim()); if (!q) return '';
+  const l = allEx().filter(e => hitQ(e.name + ' ' + e.g, q)).slice(0, 30);
+  return `<div class="card">${l.map(e => `<div class="item"><div class="sp"><b>${esc(e.name)}</b><div class="sub">${esc(e.g)}${e.min ? ` · ${e.min}–${e.max} ${e.type === 'time' ? 'giây' : 'reps'}` : ''}</div></div><button class="btn sm" data-a="ytEx" data-id="${e.id}" aria-label="Xem video">▶️</button><button class="btn pri sm" data-a="quickEx" data-id="${e.id}">${S.active ? '+ Vào buổi' : 'Tập'}</button></div>`).join('') || '<div class="empty">Không tìm thấy bài nào.</div>'}</div>`;
+}
 function startRoutine(id) {
   if (S.active && !confirm('Bạn đang có một buổi tập chưa xong. Bỏ buổi đó và bắt đầu buổi mới?')) { location.hash = '#/workout'; return; }
   const r = S.routines.find(x => x.id === id); if (!r) return;
@@ -2296,6 +2303,12 @@ const A = {
   closeDone() { closeModal(); location.hash = '#/'; },
   closeModal,
   restAdd() { if (rest) { rest.end += 15000; tickRest(); } }, restStop: stopRest,
+  quickEx(el) {
+    const id = el.dataset.id;
+    if (S.active) { S.active.exs.push(buildEx(id)); save(); toast('Đã thêm vào buổi đang tập'); location.hash = '#/workout'; return; }
+    S.active = { routineId: 'quick', name: 'Tập nhanh: ' + exOf(id).name.replace(/ \(.*/, ''), start: Date.now(), exs: [buildEx(id)] }; save(); location.hash = '#/workout';
+  },
+  ytEx(el) { window.open(ytUrl(exOf(el.dataset.id).name), '_blank', 'noopener'); },
   pick(el) { pickCb && pickCb(el.dataset.id); },
   delSession(el) { if (confirm('Xoá buổi tập này?')) { S.sessions = S.sessions.filter(s => s.id !== el.dataset.id); save(); rerender(); } },
   setsInc(el) { curRoutine().ex[+el.dataset.i].sets++; save(); rerender(); },
@@ -2523,7 +2536,7 @@ document.addEventListener('click', e => {
 });
 function onInput(e, committed) {
   const el = e.target, k = el.dataset.in; if (!k) return;
-  if (committed && (k === 'fq' || k === 'pq' || k === 'beerq' || k === 'rbq')) return; // tránh vẽ lại danh sách giữa lúc đang chạm
+  if (committed && (k === 'fq' || k === 'pq' || k === 'tq' || k === 'beerq' || k === 'rbq')) return; // tránh vẽ lại danh sách giữa lúc đang chạm
   if (k === 'clf') { clInput(el, committed); return; }
   if (k === 'rdSlide') { A.radarSlide(el); return; }
   if (k === 'note') { S.active.note = el.value; save(); }
@@ -2551,6 +2564,7 @@ function onInput(e, committed) {
   else if (k === 'fm') fmUpdate(el.dataset.f);
   else if (k === 'rt') { curRoutine()[el.dataset.f] = el.value; save(); }
   else if (k === 'pq') { pickQ = el.value; $('#plist').innerHTML = pickList(allEx().filter(x => !pickQ || hitQ(x.name + ' ' + x.g, pickQ))); }
+  else if (k === 'tq') { trainQ = el.value; $('#tlist').innerHTML = trainSearch(); }
   else if (k === 'fq') { foodQ = el.value; $('#flist').innerHTML = foodButtons(); }
   else if (committed && k === 'pf') { const f = el.dataset.f; S.profile[f] = el.dataset.s ? el.value : num(el.value); S.profile.weight = S.profile.weight || 70; save(); const t = targets(); if ($('#tg-k')) { $('#tg-k').textContent = t.kcal; $('#tg-t').textContent = t.tdee; $('#tg-p').textContent = t.protein + 'g'; } }
   else if (committed && k === 'photo') {
