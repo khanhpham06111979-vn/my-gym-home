@@ -1459,6 +1459,12 @@ const MARKERS = [
   X('mr-db-bench', 'Đẩy ngực tạ đơn nằm (dumbbell bench press)', 'Ngực', 'db', 8, 12, 'Nằm ghế phẳng, hạ hai tạ ngang ngực, khuỷu 45 độ, đẩy lên khép nhẹ. Kiểm soát lúc hạ.');
   X('mr-db-incline', 'Đẩy ngực tạ đơn ghế dốc (incline dumbbell press)', 'Ngực', 'db', 8, 12, 'Ghế dốc 30 độ, đẩy tạ lên trên ngực trên, không nhún vai. Hạ chậm 2 đến 3 giây.');
   X('mr-db-fly', 'Ép ngực tạ đơn nằm (dumbbell fly)', 'Ngực', 'db', 10, 15, 'Khuỷu hơi gập cố định, mở tạ ra hai bên đến khi căng ngực, khép lại như ôm cây. Dùng tạ nhẹ.');
+  X('db-incline-fly', 'Ép ngực trên tạ đơn ghế dốc (incline dumbbell fly)', 'Ngực', 'db', 10, 15, 'Ghế dốc 30 độ, khuỷu hơi gập cố định, mở tạ ra hai bên đến khi căng ngực trên rồi khép lại; tạ nhẹ, không hạ quá sâu.');
+  X('db-incline-neutral', 'Đẩy ngực trên tạ đơn nắm trung lập (neutral-grip incline press)', 'Ngực', 'db', 8, 12, 'Ghế dốc 30 độ, hai lòng bàn tay hướng vào nhau, đẩy tạ lên; nhẹ cho vai hơn nắm úp.');
+  X('db-incline-low', 'Đẩy ngực trên tạ đơn ghế dốc thấp 15–30° (low-incline dumbbell press)', 'Ngực', 'db', 8, 12, 'Ghế dốc nhẹ, hạ tạ đến ngang ngực trên, đẩy lên khép nhẹ; kích hoạt ngực trên mà ít mượn vai trước.');
+  X('db-incline-squeeze', 'Đẩy ngực trên ép tạ vào nhau (incline squeeze press)', 'Ngực', 'db', 10, 15, 'Ghế dốc, hai tạ ép chặt vào nhau suốt bài, đẩy lên và hạ chậm; siết ngực liên tục.');
+  X('db-incline-alt', 'Đẩy ngực trên tạ đơn luân phiên từng tay (alternating incline press)', 'Ngực', 'db', 8, 12, 'Ghế dốc, đẩy từng tay xen kẽ trong khi tay kia giữ tạ ở trên; giữ thân cố định.');
+  X('db-incline-pullover', 'Kéo tạ đơn qua đầu trên ghế dốc (incline dumbbell pullover)', 'Ngực', 'db', 10, 15, 'Nằm ghế dốc, hai tay giữ một tạ, hạ ra sau đầu với khuỷu hơi gập rồi kéo về; mở lồng ngực, dừng nếu đau vai.');
   X('mr-cable-fly-mid', 'Ép ngực cáp ngang (cable fly)', 'Ngực', 'machine', 10, 15, 'Hai ròng rọc ngang vai, bước một bước ra trước, khuỷu hơi gập, kéo hai tay khép trước ngực rồi siết 1 giây.');
   X('mr-cable-fly-low-high', 'Ép ngực cáp từ thấp lên cao (low-to-high fly)', 'Ngực', 'machine', 10, 15, 'Ròng rọc thấp nhất, kéo hai tay chéo lên trước mặt ngang cằm. Nhấn ngực trên, thân thẳng.');
   X('mr-cable-fly-high-low', 'Ép ngực cáp từ cao xuống thấp (high-to-low fly)', 'Ngực', 'machine', 10, 15, 'Ròng rọc cao nhất, kéo hai tay chéo xuống trước bụng dưới. Nhấn ngực dưới, thân hơi nghiêng trước.');

@@ -225,7 +225,7 @@ function vTrain() {
 }
 
 let trainQ = '';
-const EXSYN = { banh: 'bench|day nguc', benh: 'bench|day nguc', bench: 'bench|day nguc', tren: 'doc|incline|tren', duoi: 'decline|duoi', ta: 'ta don|dumbbell|db|ta ', don: 'ta don|dumbbell', may: 'may|machine', cap: 'cap|cable', xa: 'xa|pull', keo: 'keo|row|pull', gap: 'gap|curl' }, EXSTOP = new Set(['bang', 'voi', 'cho', 'bai', 'tap', 'cua', 'la', 'va', 'hai', '2', '1', '3', 'mot', 'ba', 'o', 'tren,']);
+const EXSYN = { banh: 'bench|day nguc', benh: 'bench|day nguc', bench: 'bench|day nguc', tren: 'doc|incline|tren', duoi: 'decline|duoi', ta: 'ta don|dumbbell|db|ta ', don: 'ta don|dumbbell', doi: 'ta don|dumbbell', may: 'may|machine', cap: 'cap|cable', xa: 'xa|pull', keo: 'keo|row|pull', gap: 'gap|curl' }, EXSTOP = new Set(['bang', 'voi', 'cho', 'bai', 'tap', 'cua', 'la', 'va', 'hai', '2', '1', '3', 'mot', 'ba', 'o', 'tren,']);
 function exSearch(q, list = allEx()) {
   const tk = fold(q).split(/\s+/).filter(w => w && !EXSTOP.has(w) || w === 'tren'); if (!tk.length) return list;
   const need = tk.length <= 2 ? tk.length : Math.ceil(tk.length * 0.6), res = [];
@@ -234,6 +234,7 @@ function exSearch(q, list = allEx()) {
     for (const w of tk) { if (h.includes(w) || (EXSYN[w] && EXSYN[w].split('|').some(a => h.includes(a)))) n++; }
     if (n >= need) res.push([n, e]);
   }
+  const wantDb = tk.some(w => w === 'doi' || w === 'don' || w === 'ta'); if (wantDb) res.forEach(r => { if (r[1].type === 'db' || /ta don|dumbbell/i.test(fold(r[1].name))) r[0] += 2; });
   return res.sort((a, b) => b[0] - a[0]).map(x => x[1]);
 }
 function trainSearch() {
