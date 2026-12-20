@@ -215,11 +215,11 @@ function vTrain() {
     return `<div class="card"><div class="row"><div class="sp"><h3>${esc(r.name)}</h3><div class="sub">${esc(r.sub || '')} · ${r.ex.length} bài${ds === null ? '' : ' · ' + (ds === 0 ? 'hôm nay' : ds + ' ngày trước')}</div></div>
     <a class="btn sm" href="#/routine/${r.id}">Sửa</a><button class="btn pri sm" data-a="start" data-id="${r.id}">Tập</button></div></div>`;
   }).join('');
-  const hist = [...S.sessions].reverse().slice(0, 8).map(s => `<div class="item"><div class="sp"><b>${esc(s.name)}</b><div class="sub">${fmtD(s.date)} ${new Date(s.date).toTimeString().slice(0, 5)} · ${Math.round(s.dur / 60)} phút · ${Math.round(s.vol)} kg tổng tạ${s.feel ? ' · ' + ['😫', '😐', '🙂', '💪'][s.feel - 1] : ''}</div>${s.note ? `<div class="sub">📝 ${esc(s.note)}</div>` : ''}<input type="datetime-local" class="tin" data-in="stime" data-id="${s.id}" value="${dtl(s.date)}" max="${dtl(Date.now())}" aria-label="Giờ bắt đầu"></div><button class="x" data-a="delSession" data-id="${s.id}" aria-label="Xoá">✕</button></div>`).join('');
+  const hist = [...S.sessions].sort((x, y) => y.date - x.date).slice(0, 10).map(s => `<div class="item"><div class="sp"><b>${esc(s.name)}</b><div class="sub">${fmtD(s.date)} ${new Date(s.date).toTimeString().slice(0, 5)} · ${Math.round(s.dur / 60)} phút · ${Math.round(s.vol)} kg tổng tạ${s.feel ? ' · ' + ['😫', '😐', '🙂', '💪'][s.feel - 1] : ''}</div>${s.note ? `<div class="sub">📝 ${esc(s.note)}</div>` : ''}<input type="datetime-local" class="tin" data-in="stime" data-id="${s.id}" value="${dtl(s.date)}" max="${dtl(Date.now())}" aria-label="Giờ bắt đầu"></div><button class="btn sm" data-a="copySession" data-id="${s.id}" aria-label="Tập lại buổi này">📋 Tập lại</button><button class="x" data-a="delSession" data-id="${s.id}" aria-label="Xoá">✕</button></div>`).join('');
   return `${head('Tập luyện')}${S.active ? `<div class="banner row"><span class="sp"><b>Đang tập: ${esc(S.active.name)}</b></span><a class="btn pri sm" href="#/workout">Tiếp tục</a></div>` : ''}
   <input id="tq" class="mt" type="search" placeholder="🔍 Tìm bài tập (vd: vai sau, Smith, plank...)" value="${esc(trainQ)}" data-in="tq" autocomplete="off"><div id="tlist">${trainSearch()}</div>
   <div class="sub mt">Tập lúc nào rảnh cũng được: app gợi ý buổi kế tiếp theo vòng Đẩy → Kéo → Chân.</div><div class="grid2 mt"><a class="btn" href="#/program">📅 Chương trình 4–8 tuần</a><a class="btn" href="#/c25k">🏃 Chạy bộ C25K</a></div><a class="btn block mt" href="#/interval">⏱ Đồng hồ interval (plank dance, cardio)</a>${rs}
-  <a class="btn block mt" href="#/routine/new">+ Tạo buổi tập mới</a><button class="btn block mt" data-a="packOpen">📚 Thêm chương trình mẫu</button>
+  <a class="btn block mt" href="#/routine/new">+ Tạo buổi tập mới</a><button class="btn block mt" data-a="packOpen">📚 Thêm chương trình mẫu</button><button class="btn block mt" data-a="bfOpen">🕘 Thêm buổi đã tập (ngày trước)</button>
   <div class="grid2 mt"><a class="btn" href="#/cardio">🏃 Cardio / chạy bộ</a><a class="btn" href="#/exercises">📚 Thư viện bài</a></div>
   <h2>Lịch sử gần đây</h2><div class="card">${hist || '<div class="empty">Chưa có buổi tập nào.</div>'}</div>`;
 }
@@ -297,7 +297,7 @@ function vWorkout() {
       <button class="chk ${s.done ? 'on' : ''}" data-a="chk" data-i="${i}" data-j="${j}" aria-label="Xong set">✓</button><button class="x" data-a="rmSet" data-i="${i}" data-j="${j}" aria-label="Xoá set">−</button></div>`).join('')}
     <button class="btn sm ghost" data-a="addSet" data-i="${i}">+ Thêm set</button>${ex.type === 'db' ? `<div class="sub" style="margin-top:6px">Chọn nhanh tạ mỗi quả: ${dbTotals().map(t => `<button class="btn sm" style="margin:2px 2px 0 0" data-a="dbw" data-i="${i}" data-v="${t}">${t} kg</button>`).join('')}</div>` : ''}</div>`;
   }).join('');
-  return `<div class="row">${head(esc(a.name))}<span class="sp"></span><b id="elapsed" class="sub">${fmtDur((Date.now() - a.start) / 1000)}</b></div>
+  return `<div class="row">${head(esc(a.name))}<span class="sp"></span><b id="elapsed" class="sub">${a.backfill ? 'Nhập bù · ' + Math.round((a.dur || 3600) / 60) + ' phút' : fmtDur((Date.now() - a.start) / 1000)}</b></div>
   <div class="row"><span class="sub">Giờ bắt đầu</span><input type="datetime-local" data-in="wstart" value="${dtl(a.start)}" max="${dtl(Date.now())}" style="width:auto;flex:1"></div>
   ${prevNote}${healthHint()}<div class="sub">Khởi động 5 phút (xoay khớp, set nhẹ đầu tiên) trước khi vào tạ nặng.</div>${programNote(a.routineId)}<details class="sub" style="margin:6px 0"><summary style="cursor:pointer">RPE là gì? (ghi sau mỗi set để app tự gợi ý tạ)</summary>RPE là độ nặng cảm nhận: <b>10</b> = không thể thêm rep nào, <b>9</b> = còn 1 rep dự trữ, <b>8</b> = còn 2, <b>7</b> = còn 3, <b>6</b> = nhẹ. Phần lớn set nên ở mức 7–8. Lần sau app tăng, giữ hoặc giảm tạ theo RPE bạn ghi.</details>${cards}
   <button class="btn block" data-a="addEx">+ Thêm bài</button>
@@ -309,8 +309,8 @@ function vWorkout() {
 function finishWorkout() {
   const a = S.active, exs = a.exs.map(e => ({ id: e.id, sets: e.sets.filter(s => s.done).map(s => ({ w: num(s.w), r: num(s.r), ...(num(s.rpe) > 0 ? { rpe: num(s.rpe) } : {}) })) })).filter(e => e.sets.length);
   if (!exs.length) { if (confirm('Chưa có set nào được đánh dấu xong. Huỷ buổi tập này?')) { S.active = null; save(); stopRest(); location.hash = '#/'; } return; }
-  let dur = (Date.now() - a.start) / 1000;
-  if (dur > 4 * 3600) { const m = prompt('Buổi tập kéo dài bao nhiêu phút? (bạn đã đặt giờ bắt đầu từ sớm)', '60'); dur = (num(m) || 60) * 60; }
+  let dur = a.backfill ? (a.dur || 3600) : (Date.now() - a.start) / 1000;
+  if (!a.backfill && dur > 4 * 3600) { const m = prompt('Buổi tập kéo dài bao nhiêu phút? (bạn đã đặt giờ bắt đầu từ sớm)', '60'); dur = (num(m) || 60) * 60; }
   const date = a.start, prs = [];
   exs.forEach(e => {
     const ex = exOf(e.id); const prev = S.sessions.flatMap(s => s.exs.filter(x => x.id === e.id).flatMap(x => x.sets));
@@ -320,7 +320,7 @@ function finishWorkout() {
   });
   const vol = exs.reduce((t, e) => t + e.sets.reduce((u, s) => u + s.w * s.r, 0), 0);
   const s = { id: uid(), date, routineId: a.routineId, name: a.name, dur, exs, vol, note: (a.note || '').trim(), feel: a.feel || 0 };
-  S.sessions.push(s); S.active = null; save(); stopRest();
+  S.sessions.push(s); S.sessions.sort((x, y) => x.date - y.date); S.active = null; save(); stopRest();
   const sets = exs.reduce((t, e) => t + e.sets.length, 0), kcal = Math.round(s.dur / 60 * 5.5);
   modal(`<h1>Hoàn thành! 🎉</h1><div class="grid2 mt"><div class="stat"><b>${Math.round(s.dur / 60)}′</b><span>Thời gian</span></div><div class="stat"><b>${sets}</b><span>Số set</span></div><div class="stat"><b>${Math.round(vol)}</b><span>Tổng tạ (kg)</span></div><div class="stat"><b>~${kcal}</b><span>kcal ước tính</span></div></div>
   ${prs.length ? `<div class="banner mt">🏆 Kỷ lục mới: ${prs.map(esc).join(', ')}</div>` : ''}
@@ -532,7 +532,7 @@ function tickRest() {
   bar.hidden = false;
   bar.innerHTML = `<span>Nghỉ</span><b>${fmtDur(left)}</b><span class="sp"></span><button class="btn sm" data-a="restAdd">+15s</button><button class="btn sm" data-a="restStop">Bỏ qua</button>`;
 }
-setInterval(() => { tickRest(); const el = $('#elapsed'); if (el && S.active) el.textContent = fmtDur((Date.now() - S.active.start) / 1000); }, 500);
+setInterval(() => { tickRest(); const el = $('#elapsed'); if (el && S.active && !S.active.backfill) el.textContent = fmtDur((Date.now() - S.active.start) / 1000); }, 500);
 
 /* ---------- Chỉnh buổi tập ---------- */
 function vRoutine(id) {
@@ -2315,6 +2315,32 @@ const A = {
   closeDone() { closeModal(); location.hash = '#/'; },
   closeModal,
   restAdd() { if (rest) { rest.end += 15000; tickRest(); } }, restStop: stopRest,
+  copySession(el) {
+    const x = S.sessions.find(y => y.id === el.dataset.id); if (!x) return;
+    if (S.active && !confirm('Bạn đang có một buổi tập chưa xong. Bỏ buổi đó và bắt đầu buổi mới?')) { location.hash = '#/workout'; return; }
+    S.active = { routineId: x.routineId, name: x.name, start: Date.now(), exs: x.exs.map(e => ({ id: e.id, hint: 'Chép từ buổi ' + fmtD(x.date) + ': giữ nguyên hoặc tăng nhẹ nếu thấy nhẹ.', sets: e.sets.map(t => ({ w: t.w, r: t.r, done: false })) })) };
+    save(); toast('Đã chép buổi ' + fmtD(x.date)); location.hash = '#/workout';
+  },
+  bfOpen() {
+    const d = new Date(Date.now() - 864e5); d.setHours(18, 0, 0, 0);
+    const opts = [...S.routines.map(r => `<option value="r:${r.id}">Buổi mẫu: ${esc(r.name)}</option>`), ...[...S.sessions].sort((a, b) => b.date - a.date).slice(0, 12).map(x => `<option value="s:${x.id}">Chép: ${esc(x.name)} (${fmtD(x.date)})</option>`)].join('');
+    modal(`<div class="row"><h3 class="sp">Thêm buổi đã tập</h3><button class="btn sm" data-a="closeModal">Đóng</button></div>
+    <div class="sub">Nhập bù buổi tập các ngày trước vào lịch sử.</div>
+    <label>Ngày giờ bắt đầu</label><input id="bf-d" type="datetime-local" value="${dtl(d.getTime())}" max="${dtl(Date.now())}">
+    <label>Tên buổi</label><input id="bf-n" value="Buổi đã tập">
+    <label>Thời lượng (phút)</label><input id="bf-m" type="number" inputmode="numeric" value="60">
+    <label>Lấy danh sách bài từ</label><select id="bf-s"><option value="">Trống (tự thêm bài)</option>${opts}</select>
+    <button class="btn pri block mt" data-a="bfGo">Tạo và nhập set</button>`);
+  },
+  bfGo() {
+    const t = new Date($('#bf-d').value).getTime(); if (!t || t > Date.now() + 60000) return toast('Chọn ngày giờ hợp lệ');
+    if (S.active && !confirm('Bạn đang có một buổi tập chưa xong. Bỏ buổi đó?')) return;
+    let exs = [], rid = 'backfill', name = ($('#bf-n').value || 'Buổi đã tập').trim(); const v = $('#bf-s').value;
+    if (v.startsWith('r:')) { const r = S.routines.find(y => y.id === v.slice(2)); if (r) { exs = r.ex.map(e => buildEx(e.id, e.sets)); rid = r.id; if (name === 'Buổi đã tập') name = r.name; } }
+    else if (v.startsWith('s:')) { const x = S.sessions.find(y => y.id === v.slice(2)); if (x) { exs = x.exs.map(e => ({ id: e.id, hint: '', sets: e.sets.map(u => ({ w: u.w, r: u.r, done: false })) })); rid = x.routineId; if (name === 'Buổi đã tập') name = x.name; } }
+    S.active = { routineId: rid, name, start: t, dur: Math.max(1, num($('#bf-m').value) || 60) * 60, backfill: 1, exs };
+    save(); closeModal(); toast('Nhập set đã làm rồi bấm Hoàn thành'); location.hash = '#/workout';
+  },
   quickEx(el) {
     const id = el.dataset.id;
     if (S.active) { S.active.exs.push(buildEx(id)); save(); toast('Đã thêm vào buổi đang tập'); location.hash = '#/workout'; return; }
