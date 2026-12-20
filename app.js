@@ -225,9 +225,20 @@ function vTrain() {
 }
 
 let trainQ = '';
+const EXSYN = { banh: 'bench|day nguc', benh: 'bench|day nguc', bench: 'bench|day nguc', tren: 'doc|incline|tren', duoi: 'decline|duoi', ta: 'ta don|dumbbell|db|ta ', don: 'ta don|dumbbell', may: 'may|machine', cap: 'cap|cable', xa: 'xa|pull', keo: 'keo|row|pull', gap: 'gap|curl' }, EXSTOP = new Set(['bang', 'voi', 'cho', 'bai', 'tap', 'cua', 'la', 'va', 'hai', '2', '1', '3', 'mot', 'ba', 'o', 'tren,']);
+function exSearch(q, list = allEx()) {
+  const tk = fold(q).split(/\s+/).filter(w => w && !EXSTOP.has(w) || w === 'tren'); if (!tk.length) return list;
+  const need = tk.length <= 2 ? tk.length : Math.ceil(tk.length * 0.6), res = [];
+  for (const e of list) {
+    const h = fold(e.name + ' ' + e.g + (e.type === 'db' ? ' ta don dumbbell' : e.type === 'machine' ? ' may machine' : '')); let n = 0;
+    for (const w of tk) { if (h.includes(w) || (EXSYN[w] && EXSYN[w].split('|').some(a => h.includes(a)))) n++; }
+    if (n >= need) res.push([n, e]);
+  }
+  return res.sort((a, b) => b[0] - a[0]).map(x => x[1]);
+}
 function trainSearch() {
   const q = fold(trainQ.trim()); if (!q) return '';
-  const l = allEx().filter(e => hitQ(e.name + ' ' + e.g, q)).slice(0, 30);
+  const l = exSearch(q).slice(0, 30);
   return `<div class="card">${l.map(e => `<div class="item"><div class="sp"><b>${esc(e.name)}</b><div class="sub">${esc(e.g)}${e.min ? ` · ${e.min}–${e.max} ${e.type === 'time' ? 'giây' : 'reps'}` : ''}</div></div><button class="btn sm" data-a="ytEx" data-id="${e.id}" aria-label="Xem video">▶️</button><button class="btn pri sm" data-a="quickEx" data-id="${e.id}">${S.active ? '+ Vào buổi' : 'Tập'}</button></div>`).join('') || '<div class="empty">Không tìm thấy bài nào.</div>'}</div>`;
 }
 function startRoutine(id) {
@@ -535,7 +546,7 @@ function vRoutine(id) {
 }
 function openPicker(cb) { pickCb = cb; pickQ = ''; drawPicker(); }
 function drawPicker() {
-  const q = fold(pickQ), list = allEx().filter(e => !q || hitQ(e.name + ' ' + e.g, q));
+  const q = fold(pickQ), list = q ? exSearch(q) : allEx();
   modal(`<div class="row"><h3 class="sp">Chọn bài tập</h3><button class="btn sm" data-a="closeModal">Đóng</button></div><input id="pq" class="mt" placeholder="Tìm bài hoặc nhóm cơ..." value="${esc(pickQ)}" data-in="pq">
   <div id="plist">${pickList(list)}</div>`);
 }
@@ -2563,7 +2574,7 @@ function onInput(e, committed) {
   else if (committed && k === 'purLim') { S.profile.purineLimit = Math.max(100, Math.min(1500, num(el.value) || 400)); save(); }
   else if (k === 'fm') fmUpdate(el.dataset.f);
   else if (k === 'rt') { curRoutine()[el.dataset.f] = el.value; save(); }
-  else if (k === 'pq') { pickQ = el.value; $('#plist').innerHTML = pickList(allEx().filter(x => !pickQ || hitQ(x.name + ' ' + x.g, pickQ))); }
+  else if (k === 'pq') { pickQ = el.value; $('#plist').innerHTML = pickList(pickQ.trim() ? exSearch(pickQ) : allEx()); }
   else if (k === 'tq') { trainQ = el.value; $('#tlist').innerHTML = trainSearch(); }
   else if (k === 'fq') { foodQ = el.value; $('#flist').innerHTML = foodButtons(); }
   else if (committed && k === 'pf') { const f = el.dataset.f; S.profile[f] = el.dataset.s ? el.value : num(el.value); S.profile.weight = S.profile.weight || 70; save(); const t = targets(); if ($('#tg-k')) { $('#tg-k').textContent = t.kcal; $('#tg-t').textContent = t.tdee; $('#tg-p').textContent = t.protein + 'g'; } }
