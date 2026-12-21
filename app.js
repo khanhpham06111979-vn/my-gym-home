@@ -215,7 +215,7 @@ function vTrain() {
     return `<div class="card"><div class="row"><div class="sp"><h3>${esc(r.name)}</h3><div class="sub">${esc(r.sub || '')} · ${r.ex.length} bài${ds === null ? '' : ' · ' + (ds === 0 ? 'hôm nay' : ds + ' ngày trước')}</div></div>
     <a class="btn sm" href="#/routine/${r.id}">Sửa</a><button class="btn pri sm" data-a="start" data-id="${r.id}">Tập</button></div></div>`;
   }).join('');
-  const hist = [...S.sessions].sort((x, y) => y.date - x.date).slice(0, 10).map(s => `<div class="item"><div class="sp"><b>${esc(s.name)}</b><div class="sub">${fmtD(s.date)} ${new Date(s.date).toTimeString().slice(0, 5)} · ${Math.round(s.dur / 60)} phút · ${Math.round(s.vol)} kg tổng tạ${s.feel ? ' · ' + ['😫', '😐', '🙂', '💪'][s.feel - 1] : ''}</div>${s.note ? `<div class="sub">📝 ${esc(s.note)}</div>` : ''}<input type="datetime-local" class="tin" data-in="stime" data-id="${s.id}" value="${dtl(s.date)}" max="${dtl(Date.now())}" aria-label="Giờ bắt đầu"></div><button class="btn sm" data-a="copySession" data-id="${s.id}" aria-label="Tập lại buổi này">📋 Tập lại</button><button class="x" data-a="delSession" data-id="${s.id}" aria-label="Xoá">✕</button></div>`).join('');
+  const hist = histView();
   return `${head('Tập luyện')}${S.active ? `<div class="banner row"><span class="sp"><b>Đang tập: ${esc(S.active.name)}</b></span><a class="btn pri sm" href="#/workout">Tiếp tục</a></div>` : ''}
   <input id="tq" class="mt" type="search" placeholder="🔍 Tìm bài tập (vd: vai sau, Smith, plank...)" value="${esc(trainQ)}" data-in="tq" autocomplete="off"><div id="tlist">${trainSearch()}</div>
   <div class="sub mt">Tập lúc nào rảnh cũng được: app gợi ý buổi kế tiếp theo vòng Đẩy → Kéo → Chân.</div><div class="grid2 mt"><a class="btn" href="#/program">📅 Chương trình 4–8 tuần</a><a class="btn" href="#/c25k">🏃 Chạy bộ C25K</a></div><a class="btn block mt" href="#/interval">⏱ Đồng hồ interval (plank dance, cardio)</a>${rs}
@@ -224,7 +224,22 @@ function vTrain() {
   <h2>Lịch sử gần đây</h2><div class="card">${hist || '<div class="empty">Chưa có buổi tập nào.</div>'}</div>`;
 }
 
-let trainQ = '';
+let trainQ = '', histDay = '';
+const DOW = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+function histView() {
+  const all = [...S.sessions].sort((x, y) => y.date - x.date), days = [...new Set(all.map(x => dk(x.date)))];
+  if (!days.length) return '';
+  const show = histDay ? [histDay] : days.slice(0, 4), tdy = dk();
+  const chips = days.slice(0, 14).map(d => { const t = new Date(d + 'T12:00:00'); return `<button class="btn sm ${histDay === d ? 'pri' : ''}" data-a="histPick" data-d="${d}" style="margin:3px 3px 0 0">${t.getDate()}/${t.getMonth() + 1}</button>`; }).join('');
+  const bar = `<div class="sub">Chọn ngày đã tập để xem hoặc chép làm giáo án hôm nay:</div><div>${chips}</div><div class="row mt"><input type="date" class="tin" data-in="hday" value="${histDay}" max="${tdy}" aria-label="Chọn ngày" style="flex:1"><button class="btn sm" data-a="histPick" data-d="">Gần đây</button></div>`;
+  const body = show.map(d => {
+    const ss = all.filter(x => dk(x.date) === d), t = new Date(d + 'T12:00:00'), vol = ss.reduce((a, x) => a + (x.vol || 0), 0), min = ss.reduce((a, x) => a + (x.dur || 0), 0) / 60, nEx = ss.reduce((a, x) => a + x.exs.length, 0);
+    return `<div class="mt"><div class="row"><b class="sp">${DOW[t.getDay()]} ${t.getDate()}/${t.getMonth() + 1}${d === tdy ? ' (hôm nay)' : ''}</b><span class="sub">${ss.length} buổi · ${nEx} bài · ${Math.round(min)} phút · ${Math.round(vol)} kg</span></div>
+    <button class="btn pri sm block mt" data-a="copyDay" data-d="${d}">📋 Chép cả ngày này làm giáo án hôm nay</button>
+    ${ss.map(x => `<div class="item"><div class="sp"><b>${esc(x.name)}</b><div class="sub">${new Date(x.date).toTimeString().slice(0, 5)} · ${Math.round(x.dur / 60)} phút · ${Math.round(x.vol)} kg${x.feel ? ' · ' + ['😫', '😐', '🙂', '💪'][x.feel - 1] : ''}</div><div class="sub">${x.exs.map(e => esc(exOf(e.id).name.replace(/ \(.*/, '')) + ' ' + e.sets.length + '×').join(' · ')}</div>${x.note ? `<div class="sub">📝 ${esc(x.note)}</div>` : ''}<details class="sub"><summary>Sửa giờ</summary><input type="datetime-local" class="tin" data-in="stime" data-id="${x.id}" value="${dtl(x.date)}" max="${dtl(Date.now())}" aria-label="Giờ bắt đầu"></details></div><button class="btn sm" data-a="copySession" data-id="${x.id}">📋 Buổi này</button><button class="x" data-a="delSession" data-id="${x.id}" aria-label="Xoá">✕</button></div>`).join('')}</div>`;
+  }).join('');
+  return bar + (histDay && !all.some(x => dk(x.date) === histDay) ? '<div class="empty mt">Ngày này chưa có buổi tập nào.</div>' : body);
+}
 const EXSYN = { banh: 'bench|day nguc', benh: 'bench|day nguc', bench: 'bench|day nguc', tren: 'doc|incline|tren', duoi: 'decline|duoi', ta: 'ta don|dumbbell|db|ta ', don: 'ta don|dumbbell', doi: 'ta don|dumbbell', may: 'may|machine', cap: 'cap|cable', xa: 'xa|pull', keo: 'keo|row|pull', gap: 'gap|curl' }, EXSTOP = new Set(['bang', 'voi', 'cho', 'bai', 'tap', 'cua', 'la', 'va', 'hai', '2', '1', '3', 'mot', 'ba', 'o', 'tren,']);
 function exSearch(q, list = allEx()) {
   const tk = fold(q).split(/\s+/).filter(w => w && !EXSTOP.has(w) || w === 'tren'); if (!tk.length) return list;
@@ -2315,6 +2330,14 @@ const A = {
   closeDone() { closeModal(); location.hash = '#/'; },
   closeModal,
   restAdd() { if (rest) { rest.end += 15000; tickRest(); } }, restStop: stopRest,
+  histPick(el) { histDay = el.dataset.d || ''; rerender(); },
+  copyDay(el) {
+    const d = el.dataset.d, ss = S.sessions.filter(x => dk(x.date) === d).sort((x, y) => x.date - y.date); if (!ss.length) return;
+    if (S.active && !confirm('Bạn đang có một buổi tập chưa xong. Bỏ buổi đó và bắt đầu buổi mới?')) { location.hash = '#/workout'; return; }
+    const t = new Date(d + 'T12:00:00');
+    S.active = { routineId: ss.length === 1 ? ss[0].routineId : 'copyday', name: 'Giáo án như ' + t.getDate() + '/' + (t.getMonth() + 1), start: Date.now(), exs: ss.flatMap(x => x.exs.map(e => ({ id: e.id, hint: 'Chép từ ' + t.getDate() + '/' + (t.getMonth() + 1) + ': giữ nguyên hoặc tăng nhẹ nếu thấy nhẹ.', sets: e.sets.map(u => ({ w: u.w, r: u.r, done: false })) }))) };
+    save(); toast('Đã chép ' + S.active.exs.length + ' bài'); location.hash = '#/workout';
+  },
   copySession(el) {
     const x = S.sessions.find(y => y.id === el.dataset.id); if (!x) return;
     if (S.active && !confirm('Bạn đang có một buổi tập chưa xong. Bỏ buổi đó và bắt đầu buổi mới?')) { location.hash = '#/workout'; return; }
@@ -2602,6 +2625,7 @@ function onInput(e, committed) {
   else if (k === 'fm') fmUpdate(el.dataset.f);
   else if (k === 'rt') { curRoutine()[el.dataset.f] = el.value; save(); }
   else if (k === 'pq') { pickQ = el.value; $('#plist').innerHTML = pickList(pickQ.trim() ? exSearch(pickQ) : allEx()); }
+  else if (committed && k === 'hday') { histDay = el.value || ''; rerender(); }
   else if (k === 'tq') { trainQ = el.value; $('#tlist').innerHTML = trainSearch(); }
   else if (k === 'fq') { foodQ = el.value; $('#flist').innerHTML = foodButtons(); }
   else if (committed && k === 'pf') { const f = el.dataset.f; S.profile[f] = el.dataset.s ? el.value : num(el.value); S.profile.weight = S.profile.weight || 70; save(); const t = targets(); if ($('#tg-k')) { $('#tg-k').textContent = t.kcal; $('#tg-t').textContent = t.tdee; $('#tg-p').textContent = t.protein + 'g'; } }
