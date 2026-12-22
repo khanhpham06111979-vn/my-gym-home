@@ -165,3 +165,4 @@ a.card .bar i{transition:width .3s}
 .calc b{font-size:16px}.calc small{font-size:11px;opacity:.65}.calc small.sp1{color:#E5484D;opacity:1;font-weight:700}
 .calc.td{border-color:#3B82F6;box-shadow:inset 0 0 0 1px #3B82F6}.calc.sel{background:#3B82F6;border-color:#3B82F6;color:#fff}.calc.sel b,.calc.sel small{color:#fff;opacity:1}
 .calc.ev::after{content:'';position:absolute;top:5px;right:6px;width:6px;height:6px;border-radius:50%;background:#F5A524}
+.calc.nt::before{content:'';position:absolute;top:5px;left:6px;width:6px;height:6px;border-radius:50%;background:#3B82F6}
