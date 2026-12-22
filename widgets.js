@@ -208,14 +208,30 @@ function vWeather() {
   <div class="grid2"><button class="btn" data-a="wxRefresh">${WXP.loading ? 'Đang tải...' : 'Làm mới'}</button><button class="btn" data-a="wxLoc">Dùng vị trí của tôi</button></div>
   ${list}<div class="sub mt" style="text-align:center">Dữ liệu thời tiết: Open-Meteo.com. Bản đồ chỉ mang tính minh hoạ.${WXP.ts ? ' Cập nhật ' + pad2(new Date(WXP.ts).getHours()) + ':' + pad2(new Date(WXP.ts).getMinutes()) + '.' : ''}</div>`;
 }
+let CAL = null;
+const calEv = d => { const out = [], dd = d.getDate(), mm = d.getMonth() + 1, l = lunarOf(d); HUB_SOLAR.forEach(e => { if (e[0] === dd && e[1] === mm) out.push(e[2]); }); if (!l.leap) { const nm = HUB_LUNAR[l.d + '/' + l.m] || (l.d === 1 ? 'Mùng 1 tháng ' + l.m : l.d === 15 ? 'Rằm tháng ' + l.m : ''); if (nm) out.push(nm); } return out; };
+function calDraw() {
+  const { y, m } = CAL, first = new Date(y, m, 1, 12), pad = (first.getDay() + 6) % 7, nd = new Date(y, m + 1, 0).getDate(), today = dk(Date.now());
+  let cells = ''; for (let i = 0; i < pad; i++) cells += '<i></i>';
+  for (let d = 1; d <= nd; d++) {
+    const dt = new Date(y, m, d, 12), key = dk(dt.getTime()), l = lunarOf(dt), ev = calEv(dt).length, sp = l.d === 1 || l.d === 15;
+    cells += `<button class="calc ${key === today ? 'td' : ''} ${key === CAL.sel ? 'sel' : ''} ${dt.getDay() === 0 ? 'sun' : ''} ${ev ? 'ev' : ''}" data-a="calDay" data-d="${key}" aria-label="${d}/${m + 1}, âm lịch ${l.d}/${l.m}"><b>${d}</b><small class="${sp ? 'sp1' : ''}">${l.d === 1 ? l.d + '/' + l.m : l.d}</small></button>`;
+  }
+  const [sy, sm, sd] = CAL.sel.split('-').map(Number), n = new Date(sy, sm - 1, sd, 12), l = lunarOf(n), cc = dayCC(n), mc = monthCC(l), hs = HD[cc.chi % 6], isT = CAL.sel === today, cur = hourChi(new Date().getHours()), evs = calEv(n);
+  modal(`<div class="row"><h3 class="sp">Lịch tháng</h3><button class="btn sm" data-a="closeModal">Đóng</button></div>
+  <div class="row mt"><button class="btn sm" data-a="calNav" data-n="-1" aria-label="Tháng trước">‹</button><b class="sp" style="text-align:center;font-size:17px">Tháng ${m + 1}/${y}</b><button class="btn sm" data-a="calNav" data-n="1" aria-label="Tháng sau">›</button></div>
+  <div class="calg mt">${['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((x, i) => `<span class="calh ${i === 6 ? 'sun' : ''}">${x}</span>`).join('')}${cells}</div>
+  <div class="sub mt" style="text-align:center">Số lớn là dương lịch, số nhỏ bên dưới là ngày âm lịch (ngày 1 ghi kèm tháng).</div>
+  <button class="btn sm block mt" data-a="calToday">Về hôm nay</button>
+  <div class="card mt"><b style="font-size:18px">${hubWd[n.getDay()]}, ${sd}/${sm}/${sy}${isT ? ' (hôm nay)' : ''}</b><div class="sub">Âm lịch: ${l.d}/${l.m}${l.leap ? ' (nhuận)' : ''}/${l.y}</div>${evs.length ? `<div class="mt">${evs.map(e => `<span class="chip">${esc(e)}</span>`).join(' ')}</div>` : ''}
+  <div class="grid2 mt"><div class="stat"><b>${CAN[cc.can]} ${CHI[cc.chi]}</b><span>Ngày</span></div><div class="stat"><b>${CAN[mc.can]} ${CHI[mc.chi]}</b><span>Tháng</span></div></div><div class="sub mt">Năm ${canChi(l.y)}</div></div>
+  <div class="card"><b>Giờ hoàng đạo ${isT ? 'hôm nay' : 'ngày này'}</b><div class="hdgrid">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(h => `<div class="${hs.includes(h) ? 'hd' : ''} ${isT && h === cur ? 'cur' : ''}"><b>${CHI[h]}</b><span>${(h * 2 + 23) % 24}–${(h * 2 + 25) % 24}h</span></div>`).join('')}</div><div class="sub mt">Ô tô màu là giờ hoàng đạo theo ngày ${CHI[cc.chi]}. Thông tin mang tính tham khảo theo lịch truyền thống.</div></div>`);
+}
 const HA = {
-  hubCal() {
-    const n = new Date(), l = lunarOf(n), cc = dayCC(n), mc = monthCC(l), hs = HD[cc.chi % 6], cur = hourChi(n.getHours());
-    modal(`<div class="row"><h3 class="sp">Lịch hôm nay</h3><button class="btn sm" data-a="closeModal">Đóng</button></div>
-    <div class="card mt"><b style="font-size:18px">${hubWd[n.getDay()]}, ${n.getDate()}/${n.getMonth() + 1}/${n.getFullYear()}</b><div class="sub">Âm lịch: ${l.d}/${l.m}${l.leap ? ' (nhuận)' : ''}/${l.y}</div>
-    <div class="grid2 mt"><div class="stat"><b>${CAN[cc.can]} ${CHI[cc.chi]}</b><span>Ngày</span></div><div class="stat"><b>${CAN[mc.can]} ${CHI[mc.chi]}</b><span>Tháng</span></div></div><div class="sub mt">Năm ${canChi(l.y)}</div></div>
-    <div class="card"><b>Giờ hoàng đạo hôm nay</b><div class="hdgrid">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(h => `<div class="${hs.includes(h) ? 'hd' : ''} ${h === cur ? 'cur' : ''}"><b>${CHI[h]}</b><span>${(h * 2 + 23) % 24}–${(h * 2 + 25) % 24}h</span></div>`).join('')}</div><div class="sub mt">Ô tô màu là giờ hoàng đạo theo ngày ${CHI[cc.chi]}. Thông tin mang tính tham khảo theo lịch truyền thống.</div></div>`);
-  },
+  hubCal() { const n = new Date(); CAL = { y: n.getFullYear(), m: n.getMonth(), sel: dk(n.getTime()) }; calDraw(); },
+  calNav(el) { const d = new Date(CAL.y, CAL.m + (+el.dataset.n), 1); CAL.y = d.getFullYear(); CAL.m = d.getMonth(); calDraw(); },
+  calToday() { const n = new Date(); CAL = { y: n.getFullYear(), m: n.getMonth(), sel: dk(n.getTime()) }; calDraw(); },
+  calDay(el) { CAL.sel = el.dataset.d; calDraw(); },
   wxLayer(el) { WXP.layer = el.dataset.l; wxSave(); rerender(); },
   radarPlay() { RD.playing = !RD.playing; radarUi(); },
   radarSat() { RD.satOn = !RD.satOn; if (RD.satLayer) { RD.satOn ? RD.satLayer.addTo(RD.map) : RD.map.removeLayer(RD.satLayer); } radarUi(); },

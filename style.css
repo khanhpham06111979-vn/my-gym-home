@@ -159,3 +159,9 @@ a.card .bar i{transition:width .3s}
 /* biểu tượng món ăn */
 .fic{width:42px;height:42px;border-radius:50%;background:var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:22px;flex:none;margin-right:10px}
 .fitem{flex-wrap:wrap;align-items:center}.fitem .sp{flex:1 1 150px;min-width:0}.fq{display:flex;align-items:center;gap:8px;margin-left:auto}.fq b{min-width:54px;text-align:center}.fic{width:38px;height:38px;font-size:20px;margin-right:8px}
+
+.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.calh{text-align:center;font-size:12px;color:var(--sub,#888);font-weight:700;padding:4px 0}.calh.sun,.calc.sun b{color:#E5484D}
+.calc,.calg>i{min-height:52px}.calc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:1px solid var(--line);background:transparent;border-radius:12px;padding:4px 0;color:inherit;font:inherit;position:relative}
+.calc b{font-size:16px}.calc small{font-size:11px;opacity:.65}.calc small.sp1{color:#E5484D;opacity:1;font-weight:700}
+.calc.td{border-color:#3B82F6;box-shadow:inset 0 0 0 1px #3B82F6}.calc.sel{background:#3B82F6;border-color:#3B82F6;color:#fff}.calc.sel b,.calc.sel small{color:#fff;opacity:1}
+.calc.ev::after{content:'';position:absolute;top:5px;right:6px;width:6px;height:6px;border-radius:50%;background:#F5A524}
