@@ -217,14 +217,14 @@ function vTrain() {
   }).join('');
   const hist = histView();
   return `${head('Tập luyện')}${S.active ? `<div class="banner row"><span class="sp"><b>Đang tập: ${esc(S.active.name)}</b></span><a class="btn pri sm" href="#/workout">Tiếp tục</a></div>` : ''}
-  <input id="tq" class="mt" type="search" placeholder="🔍 Tìm bài tập (vd: vai sau, Smith, plank...)" value="${esc(trainQ)}" data-in="tq" autocomplete="off"><div id="tlist">${trainSearch()}</div>
+  <div class="row mt"><input id="tq" type="search" placeholder="🔍 Tìm bài tập (vd: vai sau, Smith, plank...)" value="${esc(trainQ)}" data-in="tq" autocomplete="off" style="flex:1"><button class="btn" data-a="micFill" data-t="tq" id="mic-tq" aria-label="Tìm bằng giọng nói" style="flex:none;width:52px">🎤</button></div><div id="tlist">${trainSearch()}</div>
   <div class="sub mt">Tập lúc nào rảnh cũng được: app gợi ý buổi kế tiếp theo vòng Đẩy → Kéo → Chân.</div><div class="grid2 mt"><a class="btn" href="#/program">📅 Chương trình 4–8 tuần</a><a class="btn" href="#/c25k">🏃 Chạy bộ C25K</a></div><a class="btn block mt" href="#/interval">⏱ Đồng hồ interval (plank dance, cardio)</a>${rs}
   <a class="btn block mt" href="#/routine/new">+ Tạo buổi tập mới</a><button class="btn block mt" data-a="packOpen">📚 Thêm chương trình mẫu</button><button class="btn block mt" data-a="bfOpen">🕘 Thêm buổi đã tập (ngày trước)</button>
   <div class="grid2 mt"><a class="btn" href="#/cardio">🏃 Cardio / chạy bộ</a><a class="btn" href="#/exercises">📚 Thư viện bài</a></div>
   <h2>Lịch sử gần đây</h2><div class="card">${hist || '<div class="empty">Chưa có buổi tập nào.</div>'}</div>`;
 }
 
-let trainQ = '', histDay = '';
+let trainQ = '', histDay = '', micRec = null;
 const DOW = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
 function histView() {
   const all = [...S.sessions].sort((x, y) => y.date - x.date), days = [...new Set(all.map(x => dk(x.date)))];
@@ -563,7 +563,7 @@ function vRoutine(id) {
 function openPicker(cb) { pickCb = cb; pickQ = ''; drawPicker(); }
 function drawPicker() {
   const q = fold(pickQ), list = q ? exSearch(q) : allEx();
-  modal(`<div class="row"><h3 class="sp">Chọn bài tập</h3><button class="btn sm" data-a="closeModal">Đóng</button></div><input id="pq" class="mt" placeholder="Tìm bài hoặc nhóm cơ..." value="${esc(pickQ)}" data-in="pq">
+  modal(`<div class="row"><h3 class="sp">Chọn bài tập</h3><button class="btn sm" data-a="closeModal">Đóng</button></div><div class="row mt"><input id="pq" placeholder="Tìm bài hoặc nhóm cơ..." value="${esc(pickQ)}" data-in="pq" style="flex:1"><button class="btn" data-a="micFill" data-t="pq" id="mic-pq" aria-label="Tìm bằng giọng nói" style="flex:none;width:52px">🎤</button></div>
   <div id="plist">${pickList(list)}</div>`);
 }
 const pickList = list => list.map(e => `<div class="item" data-a="pick" data-id="${e.id}" style="cursor:pointer"><div class="sp"><b>${esc(e.name)}</b><div class="sub">${esc(e.g)}</div></div><span class="chip">+</span></div>`).join('') || '<div class="empty">Không tìm thấy.</div>';
@@ -820,7 +820,7 @@ function vFood() {
   ${macroCard(foodDay)}
   ${purineCard(foodDay)}
   <h2>Đã ăn</h2><div class="card">${items.map((f, i) => ({ f, i })).sort((a, b) => (a.f.t || '99').localeCompare(b.f.t || '99')).map(({ f, i }) => `<div class="item fitem"><span class="fic" aria-hidden="true">${foodIc(f.n)}</span><div class="sp"><b>${esc(f.n)}</b><div class="sub">${f.gr ? f.gr + (f.ml ? ' ml' : ' g') + ' · ' : ''}${Math.round(f.k * f.q)} kcal · ${round(f.p * f.q, 1)}g đạm · ${round(macOf(f, 'c'), 1)}g bột · ${round(macOf(f, 'f'), 1)}g béo${cafOf(f) ? ' · ☕ ' + Math.round(cafOf(f)) + ' mg' : ''}${ethOf(f) ? ' · 🍺 ' + round(ethOf(f) / 10, 1) + ' đv' : ''}${purineOn() && puOf(f) >= 20 ? ' · 🧪 ' + Math.round(puOf(f)) + ' mg' : ''}</div><input type="time" class="tin" data-in="ftime" data-i="${i}" value="${f.t || ''}" aria-label="Giờ ăn"></div><div class="fq"><button class="btn sm" data-a="qty" data-i="${i}" data-v="-0.5">−</button><b>${f.gr ? f.gr + (f.ml ? ' ml' : ' g') : round(f.q, 2)}</b><button class="btn sm" data-a="qty" data-i="${i}" data-v="0.5">+</button><button class="x" data-a="delFood" data-i="${i}">✕</button></div></div>`).join('') || '<div class="empty">Chưa ghi món nào.</div>'}</div>
-  <h2>Thêm món</h2><div class="card">${quickRows()}<div class="tabs">${[['', 'Gợi ý'], ['snack', '🍞 Ăn sáng, ăn vặt'], ['drink', '🥤 Đồ uống'], ['sf', '🚫 Không đường'], ['flat', '🎯 Bụng phẳng'], ['mix', '🥒 Nước ép mix'], ['alc', '🍺 Rượu bia'], ['all', 'Tất cả']].map(c => `<button class="btn sm ${foodCat === c[0] ? 'on' : ''}" data-a="cat" data-c="${c[0]}">${c[1]}</button>`).join('')}</div><input id="fq" data-in="fq" placeholder="Tìm: cơm, phở, ức gà..." value="${esc(foodQ)}"><div id="flist" class="mt">${shown}</div>
+  <h2>Thêm món</h2><div class="card">${quickRows()}<div class="tabs">${[['', 'Gợi ý'], ['snack', '🍞 Ăn sáng, ăn vặt'], ['drink', '🥤 Đồ uống'], ['sf', '🚫 Không đường'], ['flat', '🎯 Bụng phẳng'], ['mix', '🥒 Nước ép mix'], ['alc', '🍺 Rượu bia'], ['all', 'Tất cả']].map(c => `<button class="btn sm ${foodCat === c[0] ? 'on' : ''}" data-a="cat" data-c="${c[0]}">${c[1]}</button>`).join('')}</div><div class="row"><input id="fq" data-in="fq" placeholder="Tìm: cơm, phở, ức gà..." value="${esc(foodQ)}" style="flex:1"><button class="btn" data-a="micFill" data-t="fq" id="mic-fq" aria-label="Tìm bằng giọng nói" style="flex:none;width:52px">🎤</button></div><div id="flist" class="mt">${shown}</div>
   <a class="scancta" href="#/scan"><span class="scan-ic" aria-hidden="true">📷</span><span class="sp"><b>Chụp hoặc tải ảnh để tự tính calo</b><small>${AI.key ? 'AI nhận diện món, ước tính calo, đạm, purin rồi thêm vào bữa ăn' : 'Cần khoá API miễn phí, cài một lần khoảng 3 phút'}</small></span><span aria-hidden="true">›</span></a><label>Món riêng</label><input id="f-n" placeholder="Tên món"><div class="grid3"><div><label>kcal</label><input id="f-k" inputmode="decimal"></div><div><label>Đạm (g)</label><input id="f-p" inputmode="decimal"></div><div><label>Gam/phần</label><input id="f-g" inputmode="decimal" placeholder="tuỳ chọn"></div></div><label>Purin (mg/phần, tuỳ chọn)</label><input id="f-pu" inputmode="decimal" placeholder="để trống nếu không biết"><button class="btn block mt" data-a="addCustomFood">Thêm món này</button></div>
   ${S.customFoods.length ? `<h2>Món của tôi</h2><div class="card">${S.customFoods.map((f, i) => `<div class="item"><div class="sp"><b>${esc(f.n)}</b><div class="sub">${f.k} kcal · ${f.p}g đạm</div></div><button class="x" data-a="delCustomFood" data-i="${i}">✕</button></div>`).join('')}</div>` : ''}<div class="sub">Số liệu calo/đạm là ước tính theo khẩu phần phổ biến. Điều chỉnh theo thực tế của bạn.</div>`;
 }
@@ -2330,6 +2330,18 @@ const A = {
   closeDone() { closeModal(); location.hash = '#/'; },
   closeModal,
   restAdd() { if (rest) { rest.end += 15000; tickRest(); } }, restStop: stopRest,
+  micFill(el) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return toast('Trình duyệt chưa hỗ trợ nhận giọng nói. Hãy dùng nút micro trên bàn phím.');
+    if (micRec) { try { micRec.stop(); } catch (e) { } return; }
+    const inp = document.getElementById(el.dataset.t), btn = el; if (!inp) return;
+    const r = micRec = new SR(); r.lang = 'vi-VN'; r.interimResults = true; r.maxAlternatives = 1; let tx = '';
+    btn.textContent = '🔴'; toast('Đang nghe, hãy nói tên món/bài...');
+    const put = v => { inp.value = v; inp.dispatchEvent(new Event('input', { bubbles: true })); };
+    r.onresult = ev => { tx = ''; for (let i = 0; i < ev.results.length; i++) tx += ev.results[i][0].transcript; put(tx.replace(/[.,!?]+$/, '')); };
+    r.onerror = ev => { toast(ev.error === 'not-allowed' || ev.error === 'service-not-allowed' ? 'Chưa được cho phép dùng micro. Hãy bật quyền micro cho trang này.' : ev.error === 'no-speech' ? 'Không nghe thấy gì, thử lại nhé.' : 'Không nhận dạng được giọng nói.'); };
+    r.onend = () => { micRec = null; btn.textContent = '🎤'; };
+    try { r.start(); } catch (e) { micRec = null; btn.textContent = '🎤'; toast('Không bật được micro'); }
+  },
   histPick(el) { histDay = el.dataset.d || ''; rerender(); },
   copyDay(el) {
     const d = el.dataset.d, ss = S.sessions.filter(x => dk(x.date) === d).sort((x, y) => x.date - y.date); if (!ss.length) return;
