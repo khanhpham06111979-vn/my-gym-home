@@ -806,6 +806,61 @@ const FOODS = [
   { n: 'Bánh đúc nóng tôm khô (1 chén)', g: 200, k: 200, p: 6, snk: 1, pu: 60, c: 34, f: 4.4, su: 1 },
   { n: 'Bánh bột chiên trứng (1 dĩa)', g: 200, k: 420, p: 10, snk: 1, fry: 1, pu: 50, c: 52, f: 19.1, su: 2 },
   { n: 'Nem lụi Huế cuốn bánh tráng (1 phần)', g: 300, k: 420, p: 22, snk: 1, pur: 1, pu: 120, c: 40, f: 19.1, su: 3 },
+  { n: 'Bún ốc nguội (1 tô)', g: 450, k: 420, p: 22, snk: 1, pur: 1, pu: 130, c: 58, f: 11.1, su: 3 },
+  { n: 'Bún ốc nóng chuối đậu (1 tô)', g: 450, k: 440, p: 22, snk: 1, pur: 1, pu: 130, c: 58, f: 13.3, su: 3 },
+  { n: 'Chả rươi chiên (1 cái 80g)', g: 80, k: 200, p: 12, snk: 1, fry: 1, pur: 1, pu: 150, c: 8, f: 13.3, su: 0.5 },
+  { n: 'Canh cua rau đay, mướp (1 tô)', g: 300, k: 110, p: 10, snk: 1, pu: 90, c: 8, f: 4.2, su: 1.5 },
+  { n: 'Canh cua mồng tơi (1 tô)', g: 300, k: 105, p: 10, snk: 1, pu: 85, c: 7, f: 4.1, su: 1.5 },
+  { n: 'Cà pháo muối chấm mắm tôm (5 quả)', g: 100, k: 40, p: 2, snk: 1, pu: 25, c: 8, f: 0, su: 3 },
+  { n: 'Bánh cuốn Thanh Trì (1 phần)', g: 250, k: 330, p: 12, snk: 1, pu: 70, c: 50, f: 9.1, su: 2 },
+  { n: 'Bánh cuốn nóng nhân thịt (1 phần 8 cái)', g: 260, k: 350, p: 13, snk: 1, pu: 75, c: 52, f: 10.0, su: 2 },
+  { n: 'Bún đậu mắm tôm đầy đủ (1 mẹt)', g: 500, k: 780, p: 30, snk: 1, fry: 1, pur: 1, pu: 160, c: 75, f: 40.0, su: 3 },
+  { n: 'Phở gà Hà Nội (1 tô)', g: 500, k: 420, p: 28, snk: 1, pur: 1, pu: 115, c: 55, f: 9.8, su: 2 },
+  { n: 'Phở bò tái Hà Nội (1 tô)', g: 500, k: 450, p: 26, snk: 1, pur: 1, pu: 120, c: 58, f: 12.7, su: 2 },
+  { n: 'Miến lươn Nghệ An (1 tô)', g: 450, k: 430, p: 25, snk: 1, pur: 1, pu: 130, c: 50, f: 14.4, su: 2 },
+  { n: 'Súp lươn Nghệ An (1 tô)', g: 350, k: 330, p: 20, snk: 1, pur: 1, pu: 130, c: 35, f: 12.2, su: 2 },
+  { n: 'Cháo lươn Nghệ An (1 tô)', g: 400, k: 380, p: 20, snk: 1, pur: 1, pu: 130, c: 50, f: 11.1, su: 1.5 },
+  { n: 'Nem chua rán Hà Nội (5 cái)', g: 100, k: 280, p: 10, snk: 1, fry: 1, pu: 90, c: 24, f: 16.0, su: 2 },
+  { n: 'Bánh rán mặn (1 cái)', g: 90, k: 230, p: 6, snk: 1, fry: 1, pu: 40, c: 28, f: 10.4, su: 1 },
+  { n: 'Bánh rán ngọt (1 cái)', g: 80, k: 240, p: 4, snk: 1, fry: 1, pu: 20, c: 38, f: 8.0, su: 14 },
+  { n: 'Bánh khúc (1 cái)', g: 100, k: 210, p: 5, snk: 1, pu: 30, c: 32, f: 6.9, su: 2 },
+  { n: 'Cốm làng Vòng (50g)', g: 50, k: 170, p: 3, snk: 1, pu: 15, c: 36, f: 1.6, su: 8 },
+  { n: 'Chè kho Hà Nội (1 chén)', g: 150, k: 240, p: 6, snk: 1, pu: 40, c: 50, f: 1.8, su: 26 },
+  { n: 'Chè lam (3 miếng)', g: 60, k: 230, p: 4, snk: 1, pu: 20, c: 42, f: 5.1, su: 16 },
+  { n: 'Bún bò Huế giò heo, chả cua (1 tô)', g: 600, k: 640, p: 32, snk: 1, pur: 1, pu: 180, c: 68, f: 26.7, su: 3 },
+  { n: 'Bánh canh Nam Phổ (1 tô)', g: 450, k: 480, p: 22, snk: 1, pur: 1, pu: 120, c: 60, f: 16.9, su: 2 },
+  { n: 'Bánh ép Huế (1 cái)', g: 100, k: 230, p: 7, snk: 1, fry: 1, pu: 40, c: 30, f: 9.1, su: 2 },
+  { n: 'Bánh lọc gói lá chuối, nhân tôm thịt (6 cái)', g: 180, k: 260, p: 10, snk: 1, pu: 70, c: 38, f: 7.6, su: 1 },
+  { n: 'Cơm âm phủ Huế (1 phần)', g: 400, k: 520, p: 24, snk: 1, pur: 1, pu: 130, c: 66, f: 17.8, su: 2 },
+  { n: 'Bún thịt nướng Huế (1 tô)', g: 450, k: 520, p: 24, snk: 1, pur: 1, pu: 125, c: 60, f: 20.4, su: 4 },
+  { n: 'Chè Huế: chè bắp, chè hạt sen (1 chén)', g: 200, k: 210, p: 4, snk: 1, pu: 20, c: 44, f: 2.0, su: 22 },
+  { n: 'Cháo hàu (1 tô)', g: 400, k: 330, p: 14, snk: 1, pur: 1, pu: 160, c: 50, f: 8.2, su: 1 },
+  { n: 'Bánh tráng nướng Đà Lạt (1 cái)', g: 80, k: 240, p: 8, snk: 1, pu: 40, c: 26, f: 11.6, su: 2 },
+  { n: 'Sữa đậu nành nóng Đà Lạt (1 ly)', g: 250, k: 120, p: 8, snk: 1, ml: 1, pu: 60, c: 10, f: 5.3, su: 5 },
+  { n: 'Bánh mì que Hải Phòng (1 cái)', g: 80, k: 230, p: 6, snk: 1, pu: 40, c: 28, f: 10.4, su: 1.5 },
+  { n: 'Cá nục kho cà (1 phần 100g)', g: 100, k: 160, p: 19, snk: 1, pur: 1, pu: 160, c: 4, f: 7.6, su: 2 },
+  { n: 'Gỏi cá mai Phan Thiết (1 phần)', g: 150, k: 170, p: 18, snk: 1, pur: 1, pu: 130, c: 10, f: 6.4, su: 3 },
+  { n: 'Mì Quảng cá thu (1 tô)', g: 500, k: 510, p: 28, snk: 1, pur: 1, pu: 150, c: 64, f: 15.8, su: 3 },
+  { n: 'Cơm tấm sườn bì chả trứng (1 dĩa đủ)', g: 450, k: 780, p: 34, snk: 1, fry: 1, pur: 1, pu: 170, c: 85, f: 33.8, su: 5 },
+  { n: 'Hủ tiếu gõ (1 tô)', g: 400, k: 360, p: 16, snk: 1, pu: 70, c: 55, f: 8.4, su: 2 },
+  { n: 'Bánh mì hấp, bánh mì chảo (1 phần)', g: 300, k: 580, p: 22, snk: 1, pu: 100, c: 52, f: 31.6, su: 3 },
+  { n: 'Gỏi cuốn tôm thịt chấm tương (3 cuốn)', g: 270, k: 330, p: 16, snk: 1, pu: 90, c: 48, f: 8.2, su: 6 },
+  { n: 'Bánh xèo tôm thịt miền Tây (1 cái đủ nhân)', g: 150, k: 300, p: 10, snk: 1, fry: 1, pu: 90, c: 28, f: 16.4, su: 2 },
+  { n: 'Chuột đồng nướng (1 con)', g: 100, k: 190, p: 24, snk: 1, pur: 1, pu: 150, c: 0, f: 10.4, su: 0 },
+  { n: 'Cá lóc nướng muối ớt (1 phần 150g)', g: 150, k: 200, p: 32, snk: 1, pur: 1, pu: 170, c: 1, f: 7.6, su: 0.5 },
+  { n: 'Canh chua cá lóc (1 tô)', g: 400, k: 210, p: 22, snk: 1, pur: 1, pu: 170, c: 14, f: 7.3, su: 5 },
+  { n: 'Canh chua cá hú (1 tô)', g: 400, k: 220, p: 20, snk: 1, pur: 1, pu: 160, c: 15, f: 8.9, su: 5 },
+  { n: 'Cá kho riềng miền Tây (1 phần 100g)', g: 100, k: 170, p: 18, snk: 1, pur: 1, pu: 150, c: 5, f: 8.7, su: 2 },
+  { n: 'Mắm thái xào, rau sống (1 phần)', g: 150, k: 170, p: 10, snk: 1, pu: 100, c: 16, f: 7.3, su: 4 },
+  { n: 'Nước mắm kho quẹt, rau luộc (1 phần)', g: 150, k: 130, p: 4, snk: 1, pu: 40, c: 13, f: 6.9, su: 6 },
+  { n: 'Kho quẹt, rau luộc (1 phần)', g: 300, k: 230, p: 7, snk: 1, pu: 70, c: 26, f: 10.9, su: 5 },
+  { n: 'Chè chuối nước cốt dừa (1 chén)', g: 200, k: 280, p: 3, snk: 1, pu: 25, c: 46, f: 9.3, su: 22 },
+  { n: 'Chè bà ba (1 chén)', g: 250, k: 310, p: 4, snk: 1, pu: 40, c: 56, f: 7.8, su: 26 },
+  { n: 'Sương sa hạt lựu (1 ly)', g: 300, k: 160, p: 1, snk: 1, ml: 1, pu: 10, c: 36, f: 1.3, su: 28 },
+  { n: 'Sâm bổ lượng (1 ly)', g: 300, k: 150, p: 2, snk: 1, ml: 1, pu: 20, c: 34, f: 0.7, su: 28 },
+  { n: 'Nước mía lau (1 ly 300ml)', g: 300, k: 190, p: 0.5, snk: 1, ml: 1, pu: 5, c: 48, f: 0, su: 45 },
+  { n: 'Nước sâm, nước râu bắp (1 ly)', g: 300, k: 90, p: 1, snk: 1, ml: 1, pu: 10, c: 22, f: 0, su: 15 },
+  { n: 'Nước nhân trần, nước mát (1 ly)', g: 300, k: 60, p: 0, snk: 1, ml: 1, pu: 5, c: 14, f: 0.4, su: 12 },
   { n: 'Hủ tiếu khô xương ống heo viên (1 dĩa)', g: 450, k: 560, p: 24, snk: 1, pu: 230, c: 45.0, f: 31.6, su: 1.4 },
   { n: 'Canh đầu cá ngát nấu cà chua, giá (1 tô)', g: 450, k: 170, p: 21, snk: 1, pur: 1, pu: 220, c: 9.0, f: 5.6, su: 2.2 },
   { n: 'Canh đầu cá ngát nấu cà chua, giá (1 chén)', g: 300, k: 115, p: 14, snk: 1, pur: 1, pu: 150, c: 6.0, f: 3.9, su: 1.5 },
@@ -1587,6 +1642,27 @@ const MARKERS = [
   X('band-curl', 'Cuốn dây kháng lực (tay trước)', 'Tay trước', 'bw', 12, 20, 'Giẫm dây, khuỷu sát thân, cuốn lên vai chậm, hạ chậm.');
   X('band-pushdown', 'Ép dây kháng lực xuống (tay sau)', 'Tay sau', 'bw', 12, 20, 'Dây móc cao, khuỷu sát thân, duỗi thẳng tay xuống và siết tay sau.');
   X('stomach-vacuum', 'Vacuum bụng (hóp bụng, lúc đói)', 'Core', 'time', 15, 20, 'Đứng hoặc quỳ chống tay, thở ra hết, hóp bụng vào sát cột sống, giữ 15 đến 20 giây, thở nông. Làm 5 lần lúc bụng đói. Nhập số giây mỗi lần.');
+  X('db-lunge-walk', 'Bước chùng đi tới với tạ đơn (walking lunge)', 'Chân', 'db', 10, 16, 'Mỗi tay một tạ, bước dài về trước, hạ gối sau gần chạm sàn, thân thẳng, đứng lên bước tiếp. Mỗi chân tính một lần.');
+  X('db-step-up', 'Bước lên bậc với tạ đơn (dumbbell step-up)', 'Chân', 'db', 8, 12, 'Bậc cao ngang đầu gối, bước cả bàn chân lên, đẩy bằng gót chân trên, không nhún chân dưới.');
+  X('db-sumo-dl', 'Deadlift chân rộng tạ đơn (sumo deadlift)', 'Mông', 'db', 8, 12, 'Chân rộng hơn vai, mũi chân hơi mở, ôm một tạ trước người, lưng thẳng, đẩy hông ra sau rồi đứng lên.');
+  X('db-thruster', 'Squat đẩy vai tạ đơn (dumbbell thruster)', 'Chân', 'db', 8, 12, 'Giữ hai tạ ngang vai, squat xuống rồi đứng lên và đẩy tạ lên cao một nhịp. Dùng tạ nhẹ, giữ lưng thẳng.');
+  X('db-row-supported', 'Chèo tạ đơn nằm sấp ghế dốc (chest-supported row)', 'Lưng', 'db', 10, 15, 'Nằm sấp ghế dốc 30–45°, kéo hai tạ về phía hông, siết bả vai; ghế đỡ ngực nên ít mượn lực lưng dưới.');
+  X('db-shrug', 'Nhún vai tạ đơn (dumbbell shrug)', 'Vai', 'db', 12, 15, 'Đứng thẳng, hai tay buông tạ, nhún vai lên tai rồi hạ chậm; không xoay vai.');
+  X('db-front-raise', 'Nâng vai trước tạ đơn (front raise)', 'Vai', 'db', 10, 15, 'Nâng tạ trước người đến ngang vai, không đung đưa thân, hạ chậm.');
+  X('db-kickback', 'Đá ra sau tay sau tạ đơn (kickback)', 'Tay sau', 'db', 12, 15, 'Cúi người, khuỷu sát thân, duỗi tay ra sau đến thẳng rồi gập lại chậm.');
+  X('db-farmer', 'Xách tạ đi bộ (farmer walk)', 'Core', 'time', 30, 60, 'Mỗi tay một tạ nặng vừa, đứng thẳng vai hạ thấp, đi từng bước ngắn. Tốt cho lực cầm, vai và core.');
+  X('db-calf', 'Nhón gót tạ đơn một chân (single-leg calf raise)', 'Bắp chân', 'db', 12, 20, 'Một tay cầm tạ, tay kia vịn tường, nhón gót lên cao nhất, hạ chậm. Đổi chân.');
+  X('mr-leg-curl-band', 'Gập đùi sau với dây kháng lực nằm sấp', 'Chân', 'bw', 12, 20, 'Nằm sấp, móc dây vào cổ chân, gập gót về phía mông, siết đùi sau, hạ chậm.');
+  X('mr-good-morning', 'Cúi người chào buổi sáng (good morning) tạ nhẹ', 'Mông', 'machine', 10, 15, 'Tạ nhẹ trên vai, chân hơi chùng, đẩy hông ra sau đến khi đùi sau căng, lưng thẳng, rồi đứng lên. Không dùng tạ nặng.');
+  X('mr-face-pull-band', 'Face pull dây kháng lực', 'Vai', 'bw', 15, 20, 'Móc dây ngang mặt, kéo về phía mặt, khuỷu mở, siết bả vai, tốt cho vai sau và tư thế.');
+  X('vn-stance', 'Đứng tấn (tấn trung bình, võ cổ truyền)', 'Chân', 'time', 20, 60, 'Chân rộng hơn vai, hạ thấp đến khi đùi gần song song sàn, lưng thẳng, hai tay chống hông hoặc trước ngực. Giữ nhịp thở đều.');
+  X('vn-punch', 'Đấm thẳng không khí (shadow punch)', 'Thể thao', 'bw', 20, 40, 'Đứng tấn vững, xoay hông và vai đấm thẳng, thu tay về nhanh, đổi tay, không khóa cứng khuỷu.');
+  X('vn-front-kick', 'Đá thẳng trước (đá tống)', 'Thể thao', 'bw', 10, 20, 'Nâng gối rồi đá thẳng ra trước bằng gót hoặc lòng bàn chân, thân thẳng, thu chân về trước khi đặt xuống. Giữ thăng bằng bằng tay.');
+  X('vn-roundhouse', 'Đá vòng cầu (đá tạt)', 'Thể thao', 'bw', 8, 15, 'Xoay chân trụ, xoay hông, đá tạt bằng mu bàn chân ngang hông, thu về. Khởi động kỹ hông trước.');
+  X('vn-cau', 'Đá cầu tâng bằng mu bàn chân', 'Thể thao', 'bw', 20, 50, 'Tâng quả cầu bằng mu bàn chân, giữ thăng bằng, mắt nhìn cầu. Đếm số lần chạm liên tiếp.');
+  X('vn-duong-sinh', 'Dưỡng sinh: xoay khớp cổ, vai, hông, gối, cổ chân', 'Dẻo dai', 'time', 30, 60, 'Đứng thoải mái, xoay chậm từng khớp mỗi chiều 8–10 vòng, thở đều, không gắng sức. Hợp buổi sáng.');
+  X('vn-thai-cuc', 'Vân thủ (động tác tay thái cực quyền chậm)', 'Dẻo dai', 'time', 60, 120, 'Chân rộng bằng vai, gối chùng nhẹ, hai tay vẽ vòng chậm trước ngực, trọng tâm chuyển nhẹ trái phải, thở sâu.');
+  X('vn-stair', 'Leo cầu thang liên tục', 'Cardio', 'time', 60, 180, 'Leo từng bậc đều nhịp, bước cả bàn chân, tay vịn nhẹ nếu cần. Đổi chân dẫn đầu mỗi lượt.');
   X('mr-smith-bench', 'Đẩy ngực nằm ngang trên Smith (Smith bench press)', 'Ngực', 'machine', 8, 12, 'Đặt ghế phẳng, mắt thẳng dưới thanh. Ép bả vai về sau, hạ thanh xuống ngực dưới, đẩy lên thẳng. Gài chốt an toàn ở mức ngang ngực trước khi tập.');
   X('mr-smith-incline', 'Đẩy ngực dốc lên trên Smith (Smith incline press)', 'Ngực', 'machine', 8, 12, 'Ghế dốc 30 đến 45 độ, hạ thanh xuống ngực trên (gần xương đòn), khuỷu khoảng 45 độ so với thân. Gài chốt an toàn.');
   X('mr-barbell-bench', 'Đẩy ngực tạ đòn nằm ngang (barbell bench press)', 'Ngực', 'machine', 6, 10, 'Đặt thanh trên móc J, thanh an toàn thấp hơn ngực. Chân đạp sàn, bả vai siết, hạ thanh chạm ngực dưới rồi đẩy. Nên tập có người bảo hộ hoặc dùng thanh an toàn.');
@@ -1718,7 +1794,7 @@ const MARKERS = [
 })();
 
 // Thêm các loại cardio khác (đặt sau mục 'Khác' để không đổi vị trí cũ)
-CARDIO_TYPES.push({ id: 'pickle', name: 'Pickleball', met: 5.5 }, { id: 'yoga', name: 'Yoga', met: 3 }, { id: 'dance', name: 'Aerobic, nhảy', met: 6.5 }, { id: 'badminton', name: 'Cầu lông', met: 5.5 }, { id: 'swim', name: 'Bơi', met: 7 });
+CARDIO_TYPES.push({ id: 'dacau', name: 'Đá cầu', met: 5 }, { id: 'vovinam', name: 'Vovinam, võ cổ truyền', met: 8 }, { id: 'football', name: 'Bóng đá', met: 7 }, { id: 'tabletennis', name: 'Bóng bàn', met: 4 }, { id: 'volley', name: 'Bóng chuyền', met: 4 }, { id: 'tennis', name: 'Tennis', met: 7 }, { id: 'stairs', name: 'Leo cầu thang', met: 8 }, { id: 'duongsinh', name: 'Dưỡng sinh, thái cực', met: 3 }, { id: 'pickle', name: 'Pickleball', met: 5.5 }, { id: 'yoga', name: 'Yoga', met: 3 }, { id: 'dance', name: 'Aerobic, nhảy', met: 6.5 }, { id: 'badminton', name: 'Cầu lông', met: 5.5 }, { id: 'swim', name: 'Bơi', met: 7 });
 
 // Chương trình mẫu: chọn khi mở app lần đầu hoặc thêm sau ở tab Tập
 const PACKS = [
@@ -1741,6 +1817,11 @@ const PACKS = [
   ] },
   { id: 'cardio', icon: '🏃', name: 'Cardio nhẹ tại nhà', desc: 'Buổi cardio ít tác động lên khớp, hợp để đốt mỡ và tăng sức bền.', routines: [
     { id: 'w-cardio', name: 'Cardio nhẹ tại nhà', sub: 'Mỗi bài 40 giây, nghỉ 20 giây · khoảng 25 phút', ex: [{ id: 'march-high-knees', sets: 3 }, { id: 'step-touch', sets: 3 }, { id: 'jumping-jack', sets: 3 }, { id: 'skater-hop', sets: 3 }, { id: 'mountain-climber', sets: 3 }, { id: 'jump-rope', sets: 2 }] },
+  ] },
+  { id: 'vn', icon: '🇻🇳', name: 'Thể thao và dưỡng sinh thuần Việt', desc: 'Dưỡng sinh buổi sáng, bài cơ bản võ cổ truyền, thể lực đá cầu. Ít dụng cụ, hợp mọi lứa tuổi.', routines: [
+    { id: 'w-vn-ds', name: 'Dưỡng sinh buổi sáng 15 phút', sub: 'Xoay khớp, vân thủ, giãn nhẹ · khoảng 15 phút', ex: [{ id: 'vn-duong-sinh', sets: 2 }, { id: 'vn-thai-cuc', sets: 2 }, { id: 'stretch-hamstring', sets: 1 }, { id: 'stretch-hipflexor', sets: 1 }] },
+    { id: 'w-vn-vo', name: 'Võ cổ truyền cơ bản 25 phút', sub: 'Đứng tấn, đấm, đá thẳng, đá vòng cầu · khoảng 25 phút', ex: [{ id: 'vn-duong-sinh', sets: 1 }, { id: 'vn-stance', sets: 3 }, { id: 'vn-punch', sets: 3 }, { id: 'vn-front-kick', sets: 3 }, { id: 'vn-roundhouse', sets: 3 }, { id: 'stretch-hamstring', sets: 1 }] },
+    { id: 'w-vn-cau', name: 'Thể lực đá cầu 20 phút', sub: 'Di chuyển, tâng cầu, hông và cổ chân · khoảng 20 phút', ex: [{ id: 'pb-shuffle', sets: 3 }, { id: 'vn-cau', sets: 3 }, { id: 'side-lunge', sets: 3 }, { id: 'vn-front-kick', sets: 2 }, { id: 'vn-stair', sets: 2 }] },
   ] },
   { id: 'weights', icon: '🏋️', name: 'Tạ và máy: Đẩy, Kéo, Chân', desc: 'Bộ mặc định cho người có dàn tập đa năng hoặc tạ đơn.', routines: DEFAULT_ROUTINES },
 ];
