@@ -218,12 +218,14 @@ function vTrain() {
   const hist = histView();
   return `${head('Tập luyện')}${S.active ? `<div class="banner row"><span class="sp"><b>Đang tập: ${esc(S.active.name)}</b></span><a class="btn pri sm" href="#/workout">Tiếp tục</a></div>` : ''}
   <div class="row mt"><input id="tq" type="search" placeholder="🔍 Tìm bài tập (vd: vai sau, Smith, plank...)" value="${esc(trainQ)}" data-in="tq" autocomplete="off" style="flex:1"><button class="btn" data-a="micFill" data-t="tq" id="mic-tq" aria-label="Tìm bằng giọng nói" style="flex:none;width:52px">🎤</button></div><div id="tlist">${trainSearch()}</div>
-  <div class="sub mt">Tập lúc nào rảnh cũng được: app gợi ý buổi kế tiếp theo vòng Đẩy → Kéo → Chân.</div><div class="grid2 mt"><a class="btn" href="#/program">📅 Chương trình 4–8 tuần</a><a class="btn" href="#/c25k">🏃 Chạy bộ C25K</a></div><a class="btn block mt" href="#/interval">⏱ Đồng hồ interval (plank dance, cardio)</a>${rs}
+  <div class="sub mt">Tập lúc nào rảnh cũng được: app gợi ý buổi kế tiếp theo vòng Đẩy → Kéo → Chân.</div><div class="grid2 mt"><a class="btn" href="#/program">📅 Chương trình 4–8 tuần</a><a class="btn" href="#/c25k">🏃 Chạy bộ C25K</a></div><a class="btn block mt" href="#/interval">⏱ Đồng hồ interval (plank dance, cardio)</a><details class="mt" data-keep="rt" ${uiOpen('rt')}><summary class="sub" style="cursor:pointer;padding:8px 0"><b>Buổi tập của tôi (${S.routines.length})</b> · bấm để thu gọn hoặc mở</summary>${rs}</details>
   <a class="btn block mt" href="#/routine/new">+ Tạo buổi tập mới</a><button class="btn block mt" data-a="packOpen">📚 Thêm chương trình mẫu</button><button class="btn block mt" data-a="bfOpen">🕘 Thêm buổi đã tập (ngày trước)</button>
   <div class="grid2 mt"><a class="btn" href="#/cardio">🏃 Cardio / chạy bộ</a><a class="btn" href="#/exercises">📚 Thư viện bài</a></div>
-  <h2>Lịch sử gần đây</h2><div class="card">${hist || '<div class="empty">Chưa có buổi tập nào.</div>'}</div>`;
+  <details class="mt" data-keep="hist" ${uiOpen('hist')}><summary style="cursor:pointer;padding:8px 0"><h2 style="display:inline">Lịch sử gần đây</h2></summary><div class="card">${hist || '<div class="empty">Chưa có buổi tập nào.</div>'}</div></details>`;
 }
 
+const uiOpen = k => (S.ui && S.ui[k] === 0) ? '' : 'open';
+document.addEventListener('toggle', e => { const d = e.target; if (d && d.dataset && d.dataset.keep) { S.ui = S.ui || {}; S.ui[d.dataset.keep] = d.open ? 1 : 0; save(); } }, true);
 let trainQ = '', histDay = '', micRec = null;
 const DOW = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
 function histView() {
@@ -295,13 +297,22 @@ function buildEx(id, n = 3) {
   } else if (rp) hint = `Lần trước RPE trung bình ${rp.avg}: giữ tạ, cố thêm 1 rep mỗi set, dừng khi còn 1–2 reps dự trữ.`;
   return { id, sets, hint };
 }
+let TMR = null;
+const fmtMS = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+function tmrBar() {
+  if (!TMR || !S.active || !S.active.exs[TMR.i]) return '';
+  const ex = exOf(S.active.exs[TMR.i].id), el = Math.floor((Date.now() - TMR.t0) / 1000);
+  return `<div class="banner" id="tmbar" style="position:sticky;top:0;z-index:5"><div class="row"><div class="sp"><b>⏱ ${esc(ex.name.replace(/ \(.*/, ''))} · set ${TMR.j + 1}</b><div class="sub">Mục tiêu ${TMR.target || '–'} giây</div></div><b id="tmr-t" style="font-size:30px">${fmtMS(el)}</b></div><div class="grid2 mt"><button class="btn pri" data-a="tmStop">Dừng và lưu</button><button class="btn" data-a="tmCancel">Huỷ</button></div></div>`;
+}
 function vWorkout() {
   const a = S.active; if (!a) { location.hash = '#/'; return ''; }
   const pn = [...S.sessions].reverse().find(x => x.routineId === a.routineId && x.note), prevNote = pn ? `<div class="hint">📝 Ghi chú lần trước (${fmtD(pn.date)}): ${esc(pn.note)}</div>` : '';
   const cards = a.exs.map((e, i) => {
     const ex = exOf(e.id), last = lastSessionOf(e.id), tm = ex.type === 'time';
     const lastTxt = last ? last.sets.map(s => tm ? s.r + 's' : (s.w ? s.w + '×' : '') + s.r + (s.rpe ? ' @' + s.rpe : '')).join(' · ') : 'chưa có dữ liệu';
-    return `<div class="card"><div class="row"><div class="sp"><h3>${esc(ex.name)}</h3><div class="sub">${esc(ex.g)} · mục tiêu ${ex.min}–${ex.max}${tm ? ' giây' : ' reps'}</div></div><button class="x" data-a="rmEx" data-i="${i}" aria-label="Bỏ bài">🗑</button></div>
+    const col = !!(a.col && a.col[i]), dn = e.sets.filter(z => z.done).length;
+    if (col) return `<div class="card"><div class="row"><button class="x" data-a="exCol" data-i="${i}" aria-label="Mở bài">▸</button><div class="sp"><b>${esc(ex.name.replace(/ \(.*/, ''))}</b><div class="sub">${dn}/${e.sets.length} set xong</div></div><button class="x" data-a="rmEx" data-i="${i}" aria-label="Bỏ bài">🗑</button></div></div>`;
+    return `<div class="card"><div class="row"><button class="x" data-a="exCol" data-i="${i}" aria-label="Thu gọn bài">▾</button><div class="sp"><h3>${esc(ex.name)}</h3><div class="sub">${esc(ex.g)} · mục tiêu ${ex.min}–${ex.max}${tm ? ' giây' : ' reps'}</div></div><button class="x" data-a="rmEx" data-i="${i}" aria-label="Bỏ bài">🗑</button></div>
     <div class="sub mt">Lần trước: ${esc(lastTxt)}</div>${(i === 0 || ex.big) && !tm && !ex.fixed && last ? warmupTxt(ex, Math.max(...last.sets.map(z => z.w))) : ''}${e.hint ? `<div class="hint">⬆ ${esc(e.hint)}</div>` : ''}
     <details><summary class="sub" style="cursor:pointer">Cách tập</summary>${ex.img ? `<img src="${ex.img}" alt="${esc(ex.name)}" style="width:100%;max-width:240px;border-radius:12px;margin:8px 0;display:block" loading="lazy">` : ''}<div class="sub">${esc(ex.cue || '')}</div>${vidBtns(ex)}</details>
     <div class="setrow ${tm ? 'time' : 'rpe'} sub"><span></span>${tm ? '' : '<span>kg</span>'}<span>${tm ? 'giây' : 'reps'}</span>${tm ? '' : '<span>RPE</span>'}<span></span><span></span></div>
@@ -309,10 +320,11 @@ function vWorkout() {
       ${tm ? '' : `<input inputmode="decimal" data-in="ws" data-i="${i}" data-j="${j}" data-f="w" value="${s.w || ''}" placeholder="0">`}
       <input inputmode="numeric" data-in="ws" data-i="${i}" data-j="${j}" data-f="r" value="${s.r || ''}" placeholder="0">
       ${tm ? '' : `<select data-in="ws" data-i="${i}" data-j="${j}" data-f="rpe" aria-label="RPE"><option value="">–</option>${[6, 7, 8, 9, 10].map(v => `<option value="${v}" ${+s.rpe === v ? 'selected' : ''}>${v}</option>`).join('')}</select>`}
-      <button class="chk ${s.done ? 'on' : ''}" data-a="chk" data-i="${i}" data-j="${j}" aria-label="Xong set">✓</button><button class="x" data-a="rmSet" data-i="${i}" data-j="${j}" aria-label="Xoá set">−</button></div>`).join('')}
+      ${tm ? `<button class="btn sm" data-a="tmGo" data-i="${i}" data-j="${j}" aria-label="Bấm giờ set này" style="padding:6px 8px">⏱</button>` : ''}<button class="chk ${s.done ? 'on' : ''}" data-a="chk" data-i="${i}" data-j="${j}" aria-label="Xong set">✓</button><button class="x" data-a="rmSet" data-i="${i}" data-j="${j}" aria-label="Xoá set">−</button></div>`).join('')}
     <button class="btn sm ghost" data-a="addSet" data-i="${i}">+ Thêm set</button>${ex.type === 'db' ? `<div class="sub" style="margin-top:6px">Chọn nhanh tạ mỗi quả: ${dbTotals().map(t => `<button class="btn sm" style="margin:2px 2px 0 0" data-a="dbw" data-i="${i}" data-v="${t}">${t} kg</button>`).join('')}</div>` : ''}</div>`;
   }).join('');
   return `<div class="row">${head(esc(a.name))}<span class="sp"></span><b id="elapsed" class="sub">${a.backfill ? 'Nhập bù · ' + Math.round((a.dur || 3600) / 60) + ' phút' : fmtDur((Date.now() - a.start) / 1000)}</b></div>
+  ${tmrBar()}
   <div class="row"><span class="sub">Giờ bắt đầu</span><input type="datetime-local" data-in="wstart" value="${dtl(a.start)}" max="${dtl(Date.now())}" style="width:auto;flex:1"></div>
   ${prevNote}${healthHint()}<div class="sub">Khởi động 5 phút (xoay khớp, set nhẹ đầu tiên) trước khi vào tạ nặng.</div>${programNote(a.routineId)}<details class="sub" style="margin:6px 0"><summary style="cursor:pointer">RPE là gì? (ghi sau mỗi set để app tự gợi ý tạ)</summary>RPE là độ nặng cảm nhận: <b>10</b> = không thể thêm rep nào, <b>9</b> = còn 1 rep dự trữ, <b>8</b> = còn 2, <b>7</b> = còn 3, <b>6</b> = nhẹ. Phần lớn set nên ở mức 7–8. Lần sau app tăng, giữ hoặc giảm tạ theo RPE bạn ghi.</details>${cards}
   <button class="btn block" data-a="addEx">+ Thêm bài</button>
@@ -547,7 +559,7 @@ function tickRest() {
   bar.hidden = false;
   bar.innerHTML = `<span>Nghỉ</span><b>${fmtDur(left)}</b><span class="sp"></span><button class="btn sm" data-a="restAdd">+15s</button><button class="btn sm" data-a="restStop">Bỏ qua</button>`;
 }
-setInterval(() => { tickRest(); const el = $('#elapsed'); if (el && S.active && !S.active.backfill) el.textContent = fmtDur((Date.now() - S.active.start) / 1000); }, 500);
+setInterval(() => { tickRest(); if (TMR) { const t = $('#tmr-t'), el = Math.floor((Date.now() - TMR.t0) / 1000); if (t) t.textContent = fmtMS(el); if (TMR.target && el >= TMR.target && !TMR.warned) { TMR.warned = 1; try { beep(); navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) { } toast('Đủ ' + TMR.target + ' giây! Có thể dừng.'); } } const el = $('#elapsed'); if (el && S.active && !S.active.backfill) el.textContent = fmtDur((Date.now() - S.active.start) / 1000); }, 500);
 
 /* ---------- Chỉnh buổi tập ---------- */
 function vRoutine(id) {
@@ -2317,6 +2329,10 @@ const A = {
     try { localStorage.removeItem(KEY); localStorage.removeItem(SK); localStorage.removeItem(LKEY); indexedDB.deleteDatabase('fittrack-photos'); } catch (e) {} location.reload();
   },
   start: el => startRoutine(el.dataset.id),
+  exCol(el) { const a = S.active; a.col = a.col || {}; a.col[+el.dataset.i] = !a.col[+el.dataset.i]; save(); rerender(); },
+  tmGo(el) { const i = +el.dataset.i, j = +el.dataset.j, st = S.active.exs[i].sets[j]; try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } TMR = { i, j, t0: Date.now(), target: num(st.r) || 0, warned: 0 }; rerender(); window.scrollTo(0, 0); },
+  tmStop() { if (!TMR) return; const el = Math.max(1, Math.round((Date.now() - TMR.t0) / 1000)), st = S.active.exs[TMR.i].sets[TMR.j]; st.r = el; st.done = true; const ex = exOf(S.active.exs[TMR.i].id); TMR = null; save(); startRest(S.profile.rest + (ex.big ? 30 : 0)); rerender(); },
+  tmCancel() { TMR = null; rerender(); },
   chk(el) { const s = S.active.exs[+el.dataset.i].sets[+el.dataset.j]; s.done = !s.done; save();
     if (s.done) { const ex = exOf(S.active.exs[+el.dataset.i].id); startRest(S.profile.rest + (ex.big ? 30 : 0)); } rerender(); },
   dbw(el) { S.active.exs[+el.dataset.i].sets.forEach(s => { if (!s.done) s.w = +el.dataset.v; }); save(); rerender(); },

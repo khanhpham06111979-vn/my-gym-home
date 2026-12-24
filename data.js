@@ -1688,6 +1688,8 @@ const MARKERS = [
   X('mr-rdl-barbell', 'Deadlift chân thẳng tạ đòn (Romanian deadlift)', 'Lưng', 'machine', 8, 12, 'Thanh sát đùi, đẩy hông ra sau, gối hơi gập, hạ đến dưới gối, lưng phẳng, đứng lên bằng hông.');
   X('mr-chinup', 'Hít xà tay ngửa (chin-up)', 'Lưng', 'bw', 4, 10, 'Tay ngửa rộng bằng vai, kéo cằm qua xà, hạ chậm. Dùng dây hỗ trợ hoặc nhảy lên nếu chưa đủ sức.');
   X('mr-hang', 'Treo người trên xà (dead hang)', 'Lưng', 'time', 20, 45, 'Treo hai tay, bả vai kéo nhẹ xuống, thở đều. Tốt cho cổ tay, vai và lực nắm.');
+  X('hang-active', 'Treo xà chủ động, kéo bả vai xuống (active hang)', 'Lưng', 'time', 15, 40, 'Treo hai tay, chủ động kéo bả vai xuống và ra sau, khuỷu thẳng, thở đều. Dừng khi tay mỏi hoặc vai đau.');
+  X('hang-scap', 'Kéo bả vai trên xà (scapular pull-up)', 'Lưng', 'bw', 6, 12, 'Treo hai tay, giữ khuỷu thẳng, chỉ kéo bả vai xuống để người nhích lên vài cm, rồi thả chậm. Làm nền cho hít xà.');
   X('mr-cable-shrug', 'Nhún vai cáp (cable shrug)', 'Vai', 'machine', 12, 15, 'Ròng rọc thấp, tay cầm hai bên, nhún vai thẳng lên tai, giữ 1 giây, thả chậm.');
   X('mr-smith-press', 'Đẩy vai ngồi trên Smith (Smith shoulder press)', 'Vai', 'machine', 8, 12, 'Ghế dựng gần thẳng đứng, hạ thanh đến ngang cằm rồi đẩy lên, không ưỡn lưng. Gài chốt an toàn.');
   X('mr-smith-press-back', 'Đẩy vai sau gáy ngồi trên Smith (Smith behind-the-neck press)', 'Vai', 'machine', 8, 12, 'Ghế dựng thẳng, nắm rộng hơn vai, hạ thanh xuống đến ngang tai/gáy (không sâu hơn), đầu hơi chúi trước, đẩy lên thẳng. Gài chốt an toàn, tạ nhẹ, dừng ngay nếu đau hoặc kẹt vai.');
