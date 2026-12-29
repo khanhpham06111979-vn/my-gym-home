@@ -502,6 +502,8 @@ const FOODS = [
   { n: 'Carlsberg (lon 330ml)', g: 330, k: 136, p: 1.3, ml: 1, alc: 1, beer: 1, eth: 13.0, pu: 16, c: 9.9, f: 0.0, su: 2.5 },
   { n: 'Sapporo Premium (lon 330ml)', g: 330, k: 136, p: 1.3, ml: 1, alc: 1, beer: 1, eth: 13.0, pu: 16, c: 9.9, f: 0.0, su: 2.5 },
   { n: 'Asahi Super Dry (lon 330ml)', g: 330, k: 136, p: 1.3, ml: 1, alc: 1, beer: 1, eth: 13.0, pu: 16, c: 9.9, f: 0.0, su: 2.5 },
+  { n: 'Corona Extra (chai 250ml, 4.5%)', g: 250, k: 96, p: 1.0, ml: 1, alc: 1, beer: 1, eth: 8.9, pu: 13, c: 7.4, f: 0.0, su: 1.8 },
+  { n: 'Corona Extra (chai 250ml, thêm chanh)', g: 250, k: 98, p: 1.0, ml: 1, alc: 1, beer: 1, eth: 8.9, pu: 13, c: 8.0, f: 0.0, su: 2.0 },
   { n: 'Corona Extra (chai 355ml)', g: 355, k: 136, p: 1.4, ml: 1, alc: 1, beer: 1, eth: 12.6, pu: 18, c: 10.5, f: 0.0, su: 2.6 },
   { n: 'Bia hơi/bia tươi (ly lớn 500ml)', g: 500, k: 178, p: 2.0, ml: 1, alc: 1, beer: 1, eth: 15.8, pu: 60, c: 14.8, f: 0.0, su: 3.7 },
   { n: 'Phở tái (1 tô)', g: 500, k: 420, p: 24, snk: 1, pu: 185, c: 50.0, f: 13.8, su: 1.5 },
