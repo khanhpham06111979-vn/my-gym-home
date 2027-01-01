@@ -1449,6 +1449,43 @@ function tkYearCard(y) {
   <h2>Tỷ lệ ngày uống theo tháng (%)</h2><div class="card">${barChart(mp.map((v, i) => ({ label: MN[i], v: Math.round(v * 100), cur: Y.months[i].passed > 0 && v <= avg })), '%')}<div class="sub">Cột nổi bật là tháng thấp hơn mức trung bình cả năm.</div></div>
   <h2>Số lần uống theo thứ trong tuần</h2><div class="card">${barChart(order)}</div>`;
 }
+const zipStore = files => {
+  const te = new TextEncoder(), T = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; T[n] = c >>> 0; }
+  const crc = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = T[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  const u16 = v => [v & 255, v >>> 8 & 255], u32 = v => [v & 255, v >>> 8 & 255, v >>> 16 & 255, v >>> 24 & 255];
+  const parts = [], cen = []; let off = 0;
+  files.forEach(([name, txt]) => { const nb = te.encode(name), d = te.encode(txt), cr = crc(d);
+    const lh = [0x50, 0x4b, 3, 4, ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(cr), ...u32(d.length), ...u32(d.length), ...u16(nb.length), ...u16(0)];
+    parts.push(new Uint8Array(lh), nb, d);
+    cen.push(new Uint8Array([0x50, 0x4b, 1, 2, ...u16(20), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(cr), ...u32(d.length), ...u32(d.length), ...u16(nb.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(off)]), nb);
+    off += lh.length + nb.length + d.length; });
+  const cl = cen.reduce((t, b) => t + b.length, 0);
+  return new Blob([...parts, ...cen, new Uint8Array([0x50, 0x4b, 5, 6, 0, 0, 0, 0, ...u16(files.length), ...u16(files.length), ...u32(cl), ...u32(off), 0, 0])], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+};
+const xlCol = i => { let s = ''; i++; while (i > 0) { const r = (i - 1) % 26; s = String.fromCharCode(65 + r) + s; i = Math.floor((i - 1) / 26); } return s; };
+const xlEsc = v => String(v).replace(/[<>&"\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c] || ''));
+const xlSheet = rows => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="1" width="14" customWidth="1"/><col min="2" max="12" width="16" customWidth="1"/></cols><sheetData>' + rows.map((r, ri) => `<row r="${ri + 1}">` + r.map((v, ci) => v === '' || v == null ? '' : typeof v === 'number' ? `<c r="${xlCol(ci)}${ri + 1}"><v>${v}</v></c>` : `<c r="${xlCol(ci)}${ri + 1}" t="inlineStr"><is><t xml:space="preserve">${xlEsc(v)}</t></is></c>`).join('') + '</row>').join('') + '</sheetData></worksheet>';
+function tkXlsx(y) {
+  const T = trkFix(), today = dk(), end = Math.min(Date.now(), new Date(y, 11, 31, 12).getTime()), WD = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+  const h1 = ['Ngày', 'Thứ', ...T.items.map(i => i.n + (i.t === 'med' ? ' (thuốc)' : '')), 'Có uống rượu bia', 'Cồn (g)', 'Đơn vị cồn', 'Chi tiết rượu bia', 'Ghi chú'], r1 = [h1];
+  for (let t = new Date(y, 0, 1, 12).getTime(); t <= end; t += DAY) {
+    const k = dk(t); if (k > today) break; const e = T.days[k], eth = trkDayEth(k), det = [];
+    if (e) { TK_ALC.forEach(a => { if (e.al && e.al[a[0]] > 0) det.push(e.al[a[0]] + ' × ' + a[1].replace(/^\S+\s/, '')); }); (e.x || []).forEach(x => det.push((x.q || 1) + ' × ' + (x.n || 'Rượu bia khác') + ' ' + x.ml + 'ml ' + x.abv + '%')); }
+    trkFood(k).forEach(x => det.push(round(x.e.q, 1) + ' × ' + x.e.n));
+    r1.push([k.split('-').reverse().join('/'), WD[new Date(k + 'T12:00').getDay()], ...T.items.map(i => e && e.ck && e.ck[i.id] ? 1 : ''), trkDrank(k) ? 1 : '', eth ? round(eth, 1) : '', eth ? round(eth / 10, 2) : '', det.join('; '), e && e.note || '']);
+  }
+  const r2 = [['Tháng', 'Số ngày đã qua', 'Ngày uống', 'Lon/ly', 'Đơn vị cồn', ...T.items.map(i => 'Ngày: ' + i.n)]], tot = { p: 0, d: 0, q: 0, u: 0, m: T.items.map(() => 0) };
+  for (let i = 0; i < 12; i++) { const s = tkMonthStat(y + '-' + String(i + 1).padStart(2, '0')), q = Object.values(s.cnt).reduce((a, b) => a + b, 0) + Object.values(s.fcnt).reduce((a, b) => a + b, 0) + s.x;
+    r2.push([i + 1, s.passed, s.drink, q, round(s.units, 1), ...T.items.map(x => s.med[x.id] || 0)]); tot.p += s.passed; tot.d += s.drink; tot.q += q; tot.u += s.units; T.items.forEach((x, j) => tot.m[j] += s.med[x.id] || 0); }
+  r2.push(['Cả năm', tot.p, tot.d, tot.q, round(tot.u, 1), ...tot.m]);
+  const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  return zipStore([
+    ['[Content_Types].xml', X + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'],
+    ['_rels/.rels', X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ['xl/workbook.xml', X + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Theo ngày" sheetId="1" r:id="rId1"/><sheet name="Theo tháng" sheetId="2" r:id="rId2"/></sheets></workbook>'],
+    ['xl/_rels/workbook.xml.rels', X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/></Relationships>'],
+    ['xl/worksheets/sheet1.xml', xlSheet(r1)], ['xl/worksheets/sheet2.xml', xlSheet(r2)]]);
+}
 function vTrack() {
   const T = trkFix(), [y, m] = tkM.split('-').map(Number), n = new Date(y, m, 0).getDate(), off = (new Date(y, m - 1, 1).getDay() + 6) % 7, today = dk();
   if (tkD.slice(0, 7) !== tkM) tkD = tkM === today.slice(0, 7) ? today : tkM + '-01';
@@ -1483,8 +1520,8 @@ function vTrack() {
   <button class="btn block mt tkck${e.drank ? ' on' : ''}" data-a="tkDrank">${e.drank ? '✅' : '⬜'} Có uống nhưng không nhớ số lượng</button>${sum}
   <label>Ghi chú</label><input data-in="tkNote" value="${esc(e.note || '')}" placeholder="vd: nhậu tối, đau khớp, uống nhiều nước"></div>
   <div class="grid2 mt"><a class="btn" href="#/body">⚖️ Ghi cân nặng</a><a class="btn" href="#/health">🩺 Acid uric, triglyceride</a></div>
-  <h2>Tổng kết năm ${y}</h2>${tkYearCard(y)}
-  <h2>Theo từng tháng</h2><div class="card">${year}</div>
+  <h2>Tổng kết năm ${y}</h2><div class="row"><button class="btn sm" data-a="tkYear" data-v="-1">‹ ${y - 1}</button><b class="sp" style="text-align:center">Năm ${y}</b><button class="btn sm" data-a="tkYear" data-v="1" ${y >= +today.slice(0, 4) ? 'disabled' : ''}>${y + 1} ›</button></div>${tkYearCard(y)}
+  <h2>Theo từng tháng (năm ${y})</h2><div class="card">${year}<button class="btn block mt" data-a="tkXlsx">📊 Xuất Excel năm ${y} (.xlsx)</button><div class="sub">File có 2 trang: theo ngày (thuốc, thói quen, rượu bia, ghi chú) và theo tháng.</div></div>
   <h2>Quản lý danh sách</h2>${manage}
   <h2>Nhập từ file</h2><div class="card"><label class="btn block" style="margin:0">📥 Nhập file theo dõi (.json)<input type="file" accept="application/json" data-in="himport" hidden></label><div class="sub mt">Dùng cùng nút nhập file sức khoẻ. Dữ liệu cũ được giữ, chỉ bổ sung thêm.</div></div>
   <div class="sub mt">Đơn vị cồn tính theo công thức: ml × % × 0,789 ÷ 10 g. Số liệu rượu bia chỉ để theo dõi, thuốc cần dùng theo chỉ định bác sĩ.</div>`;
@@ -2293,6 +2330,8 @@ const A = {
   gtAdd() { const date = $('#gt-date').value, pain = Math.round(num($('#gt-pain').value)); if (!date) return toast('Chọn ngày'); if (pain < 1 || pain > 10) return toast('Mức đau từ 1 đến 10'); goutFix().flares.push({ id: uid(), date, joint: $('#gt-joint').value, pain, days: Math.max(0, Math.round(num($('#gt-days').value))), note: $('#gt-note').value.trim() }); save(); toast('Đã lưu cơn gút'); rerender(); },
   gtDel(el) { if (!confirm('Xoá cơn gút này?')) return; const G = goutFix(); G.flares = G.flares.filter(f => f.id !== el.dataset.id); save(); rerender(); },
   tkSel(el) { tkD = el.dataset.d; rerender(); },
+  tkYear(el) { const [y, m] = tkM.split('-').map(Number), ny = y + (+el.dataset.v); if (ny > +dk().slice(0, 4)) return; let nm = ny + '-' + String(m).padStart(2, '0'); if (nm > dk().slice(0, 7)) nm = dk().slice(0, 7); tkM = nm; tkD = nm === dk().slice(0, 7) ? dk() : nm + '-01'; rerender(); },
+  tkXlsx() { const y = +tkM.slice(0, 4), a = document.createElement('a'); a.href = URL.createObjectURL(tkXlsx(y)); a.download = 'theo-doi-thuoc-ruou-bia-' + y + '.xlsx'; a.click(); toast('Đã xuất file Excel năm ' + y); },
   tkMonth(el) { const [y, m] = tkM.split('-').map(Number), d = new Date(y, m - 1 + (+el.dataset.v), 1), nm = dk(d.getTime()).slice(0, 7); if (nm > dk().slice(0, 7)) return; tkM = nm; tkD = nm === dk().slice(0, 7) ? dk() : nm + '-01'; rerender(); },
   tkCk(el) { trkEdit(tkD, d => { d.ck[el.dataset.id] = d.ck[el.dataset.id] ? 0 : 1; }); rerender(); },
   tkCkH(el) { trkEdit(dk(), d => { d.ck[el.dataset.id] = d.ck[el.dataset.id] ? 0 : 1; }); rerender(); },
