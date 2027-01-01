@@ -1388,8 +1388,8 @@ function vSubs() {
 
 /* ---------- Theo dõi thuốc, rượu bia theo ngày ---------- */
 const TK_ALC = [['b250', '🍺 Lon bia 250ml', 9.1], ['b330', '🍺 Lon bia 330ml', 11.7], ['bc', '🍺 Chai bia 450ml', 16], ['bh', '🍺 Ly bia hơi 300ml', 9.5], ['v150', '🍷 Ly vang 150ml', 15], ['r50', '🥃 Chén rượu đế 50ml', 16], ['sh', '🥃 Ly rượu mạnh 30ml', 9.5]];
-const TK_DEF = () => [{ id: 'fx', n: 'Febuxostat 80mg', t: 'med' }, { id: 'mb', n: 'Mobic 15mg', t: 'med' }, { id: 'cf', n: 'Cà phê', t: 'hab' }, { id: 'gau', n: 'Trị gàu', t: 'hab' }];
-const trkFix = () => { if (!S.trk || typeof S.trk !== 'object') S.trk = {}; if (!Array.isArray(S.trk.items) || !S.trk.items.length) S.trk.items = TK_DEF(); if (!S.trk.days) S.trk.days = {}; return S.trk; };
+const TK_DEF = () => [{ id: 'fx', n: 'Febuxostat 80mg', t: 'med' }, { id: 'mb', n: 'Mobic 15mg', t: 'med' }, { id: 'cf', n: 'Cà phê', t: 'hab' }, { id: 'gau', n: 'Trị gàu', t: 'hab' }, { id: 'kem', n: 'Kem dưỡng CeraVe SA', t: 'hab' }];
+const trkFix = () => { if (!S.trk || typeof S.trk !== 'object') S.trk = {}; if (!Array.isArray(S.trk.items) || !S.trk.items.length) S.trk.items = TK_DEF(); if (!S.trk.days) S.trk.days = {}; if (!S.trk.kemSeen) { S.trk.kemSeen = 1; if (!S.trk.items.some(i => i.id === 'kem')) S.trk.items.push({ id: 'kem', n: 'Kem dưỡng CeraVe SA', t: 'hab' }); } return S.trk; };
 const trkOf = k => (trkFix().days[k]) || null;
 const trkEthOf = d => d ? TK_ALC.reduce((t, a) => t + (d.al && d.al[a[0]] > 0 ? d.al[a[0]] * a[2] : 0), 0) + (d.x || []).reduce((t, x) => t + x.ml * x.abv / 100 * 0.789 * (x.q || 1), 0) : 0;
 const trkEth = k => trkEthOf(S.trk && S.trk.days ? S.trk.days[k] : null);
