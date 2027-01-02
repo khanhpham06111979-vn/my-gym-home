@@ -8,10 +8,10 @@ const EXERCISES = [
   { id: 'pushup', name: 'Hít đất', g: 'Ngực', type: 'bw', min: 8, max: 20, cue: 'Thân thẳng như tấm ván, ngực chạm gần sàn.' },
   // Vai
   { id: 'shoulder-press', name: 'Đẩy vai (shoulder press)', g: 'Vai', type: 'machine', min: 8, max: 12, big: 1, cue: 'Không ưỡn lưng, đẩy lên đến khi tay gần thẳng.' },
-  { id: 'lateral-raise', name: 'Nâng vai bên (cáp)', g: 'Vai', type: 'machine', min: 12, max: 20, cue: 'Nhấc khuỷu lên ngang vai, tạ nhẹ, kiểm soát.' },
+  { id: 'lateral-raise', name: 'Nâng vai bên cáp một tay (cable lateral raise)', g: 'Vai', type: 'machine', min: 12, max: 20, cue: 'Ròng rọc thấp, tay xa ròng rọc cầm tay cầm, khuỷu hơi gập, nâng lên ngang vai rồi hạ chậm. Tạ nhẹ, làm đủ hai bên.' },
   { id: 'face-pull', name: 'Face pull (cáp)', g: 'Vai', type: 'machine', min: 12, max: 20, cue: 'Kéo về phía mặt, mở khuỷu, tốt cho vai sau và tư thế.' },
   // Tay sau
-  { id: 'pushdown', name: 'Kéo cáp tay sau (pushdown)', g: 'Tay sau', type: 'machine', min: 10, max: 15, cue: 'Cố định khuỷu sát thân, duỗi thẳng tay.' },
+  { id: 'pushdown', name: 'Kéo cáp tay sau thanh ngang (pushdown)', g: 'Tay sau', type: 'machine', min: 10, max: 15, cue: 'Cố định khuỷu sát thân, duỗi thẳng tay.' },
   { id: 'dips', name: 'Dips ghế / xà kép', g: 'Tay sau', type: 'bw', min: 6, max: 15, cue: 'Hạ người đến khi khuỷu khoảng 90°, đẩy lên chậm.' },
   // Lưng
   { id: 'lat-pulldown', name: 'Kéo xô (lat pulldown)', g: 'Lưng', type: 'machine', min: 8, max: 12, big: 1, cue: 'Kéo khuỷu xuống túi quần, ưỡn nhẹ ngực.' },
@@ -19,7 +19,7 @@ const EXERCISES = [
   { id: 'straight-arm', name: 'Kéo cáp thẳng tay', g: 'Lưng', type: 'machine', min: 12, max: 15, cue: 'Tay gần thẳng, kéo bằng lưng xô.' },
   { id: 'pullup', name: 'Hít xà', g: 'Lưng', type: 'bw', min: 3, max: 10, cue: 'Kéo cằm qua xà, hạ hết tầm, có thể dùng dây hỗ trợ.' },
   // Tay trước
-  { id: 'biceps-curl', name: 'Cuốn cáp tay trước', g: 'Tay trước', type: 'machine', min: 10, max: 15, cue: 'Khuỷu sát thân, không đung đưa người.' },
+  { id: 'biceps-curl', name: 'Cuốn tay trước cáp thanh thẳng/cong (cable curl)', g: 'Tay trước', type: 'machine', min: 10, max: 15, cue: 'Ròng rọc thấp, khuỷu sát thân, cuốn lên đến ngực, hạ chậm. Không đung đưa người.' },
   // Chân
   { id: 'leg-press', name: 'Đạp đùi (leg press)', g: 'Chân', type: 'machine', min: 8, max: 12, big: 1, cue: 'Gối thẳng hàng mũi chân, không khóa gối khi duỗi.' },
   { id: 'leg-ext', name: 'Duỗi đùi trước (leg extension)', g: 'Chân', type: 'machine', min: 10, max: 15, cue: 'Siết đùi trước ở điểm cao nhất 1 giây.' },
@@ -45,7 +45,7 @@ const EXERCISES = [
   { id: 'db-conc', name: 'Cuốn tập trung (ngồi, chống khuỷu vào đùi)', g: 'Tay trước', type: 'db', min: 8, max: 12, w0: 5, img: 'img/dumbbell.webp', cue: 'Ngồi, chống khuỷu tay vào mặt trong đùi, cuốn tạ lên chậm và siết cơ ở điểm cao nhất. Mỗi tay một lượt. Trước khi tập, vặn chặt ốc khoá đĩa ở hai đầu đòn.' },
   { id: 'db-ohtri', name: 'Duỗi tay sau qua đầu (một tạ, hai tay)', g: 'Tay sau', type: 'db', min: 8, max: 12, w0: 10, img: 'img/dumbbell.webp', cue: 'Hai tay ôm một đầu tạ phía sau đầu, khuỷu chụm về phía trước, duỗi thẳng tay lên rồi hạ chậm. Siết bụng, không ưỡn lưng. Trước khi tập, vặn chặt ốc khoá đĩa ở hai đầu đòn.' },
   { id: 'db-skull', name: 'Duỗi tay sau nằm (skull crusher tạ đơn)', g: 'Tay sau', type: 'db', min: 8, max: 12, w0: 5, img: 'img/dumbbell.webp', cue: 'Nằm ngửa trên ghế hoặc sàn, tay thẳng lên trần, gập khuỷu hạ tạ về phía bên đầu rồi duỗi lên. Khuỷu cố định, tạ nhẹ, kiểm soát chậm. Trước khi tập, vặn chặt ốc khoá đĩa ở hai đầu đòn.' },
-  { id: 'db-kick', name: 'Đá tạ ra sau (tricep kickback)', g: 'Tay sau', type: 'db', min: 10, max: 15, w0: 5, img: 'img/dumbbell.webp', cue: 'Cúi người, lưng thẳng, khuỷu sát thân, duỗi thẳng tay ra sau và siết cơ tay sau 1 giây. Mỗi tay một lượt. Trước khi tập, vặn chặt ốc khoá đĩa ở hai đầu đòn.' },
+  { id: 'db-kick', name: 'Đá tạ đơn ra sau, tay sau (tricep kickback)', g: 'Tay sau', type: 'db', min: 10, max: 15, w0: 5, img: 'img/dumbbell.webp', cue: 'Cúi người, lưng thẳng, khuỷu sát thân, duỗi thẳng tay ra sau và siết cơ tay sau 1 giây. Mỗi tay một lượt. Trước khi tập, vặn chặt ốc khoá đĩa ở hai đầu đòn.' },
   { id: 'pushup-close', name: 'Hít đất tay hẹp', g: 'Tay sau', type: 'bw', min: 6, max: 15, cue: 'Hai tay đặt hẹp dưới ngực, khuỷu sát thân khi hạ người. Quỳ gối nếu còn nặng.' },
   { id: 'db-row', name: 'Kéo tạ đơn một tay (one-arm row)', g: 'Lưng', type: 'db', min: 8, max: 12, w0: 15, img: 'img/dumbbell.webp', cue: 'Một tay và một gối chống lên ghế, lưng phẳng, kéo tạ về hông bằng lưng (khuỷu dẫn đầu), hạ chậm. Mỗi tay một lượt. Trước khi tập, vặn chặt ốc khoá đĩa ở hai đầu đòn.' },
   { id: 'db-lateral', name: 'Nâng vai bên tạ đơn', g: 'Vai', type: 'db', min: 12, max: 20, w0: 5, img: 'img/dumbbell.webp', cue: 'Khuỷu hơi cong, nâng tạ sang bên đến ngang vai, hạ chậm. Dùng tạ nhẹ, không nhún người. Trước khi tập, vặn chặt ốc khoá đĩa ở hai đầu đòn.' },
@@ -65,16 +65,16 @@ const DEFAULT_ROUTINES = [
     { id: 'glute-bridge', sets: 3 }, { id: 'calf-raise', sets: 3 }, { id: 'plank', sets: 3 } ] },
   { id: 'rk-push', seed: 1, name: 'Dàn đa năng: Đẩy', sub: 'Ngực · Vai · Tay sau · Smith và cáp', ex: [
     { id: 'mr-smith-bench', sets: 4 }, { id: 'mr-db-incline', sets: 3 }, { id: 'mr-cable-fly-low-high', sets: 3 },
-    { id: 'mr-smith-press', sets: 3 }, { id: 'mr-cable-lateral', sets: 3 }, { id: 'mr-pushdown-rope', sets: 3 } ] },
+    { id: 'mr-smith-press', sets: 3 }, { id: 'lateral-raise', sets: 3 }, { id: 'mr-pushdown-rope', sets: 3 } ] },
   { id: 'rk-pull', seed: 1, name: 'Dàn đa năng: Kéo', sub: 'Lưng · Vai sau · Tay trước · cáp', ex: [
     { id: 'lat-pulldown', sets: 4 }, { id: 'mr-cable-row-wide', sets: 3 }, { id: 'mr-cable-row-single', sets: 3 },
-    { id: 'straight-arm', sets: 3 }, { id: 'mr-cable-reardelt', sets: 3 }, { id: 'rd-reverse-pec', sets: 3 }, { id: 'mr-cable-curl-bar', sets: 3 }, { id: 'mr-cable-hammer', sets: 2 } ] },
+    { id: 'straight-arm', sets: 3 }, { id: 'mr-cable-reardelt', sets: 3 }, { id: 'rd-reverse-pec', sets: 3 }, { id: 'biceps-curl', sets: 3 }, { id: 'mr-cable-hammer', sets: 2 } ] },
   { id: 'rk-legs', seed: 1, name: 'Dàn đa năng: Chân và mông', sub: 'Smith squat · Hip thrust · Cáp', ex: [
     { id: 'mr-smith-squat', sets: 4 }, { id: 'mr-hipthrust', sets: 3 }, { id: 'mr-db-rdl', sets: 3 }, { id: 'leg-ext', sets: 3 },
     { id: 'leg-curl', sets: 3 }, { id: 'mr-cable-glute', sets: 2 }, { id: 'mr-smith-calf', sets: 3 } ] },
   { id: 'rk-full', seed: 1, name: 'Dàn đa năng: Toàn thân 45 phút', sub: 'Khi ít thời gian · 7 bài', ex: [
     { id: 'mr-smith-squat', sets: 3 }, { id: 'mr-smith-bench', sets: 3 }, { id: 'mr-cable-row-wide', sets: 3 }, { id: 'mr-smith-press', sets: 2 },
-    { id: 'mr-cable-curl-bar', sets: 2 }, { id: 'mr-pushdown-rope', sets: 2 }, { id: 'mr-cable-crunch', sets: 3 } ] },
+    { id: 'biceps-curl', sets: 2 }, { id: 'mr-pushdown-rope', sets: 2 }, { id: 'mr-cable-crunch', sets: 3 } ] },
   { id: 'rk-core', seed: 1, name: 'Dàn đa năng: Core cáp và Landmine', sub: 'Bụng · Xoay · Chống xoay', ex: [
     { id: 'mr-cable-crunch', sets: 3 }, { id: 'mr-woodchop-high', sets: 3 }, { id: 'mr-pallof', sets: 3 }, { id: 'mr-landmine-twist', sets: 3 },
     { id: 'mr-hanging-knee', sets: 3 }, { id: 'plank', sets: 3 }, { id: 'stomach-vacuum', sets: 5 } ] },
@@ -2164,7 +2164,6 @@ const MARKERS = [
   X('db-row-supported', 'Chèo tạ đơn nằm sấp ghế dốc (chest-supported row)', 'Lưng', 'db', 10, 15, 'Nằm sấp ghế dốc 30–45°, kéo hai tạ về phía hông, siết bả vai; ghế đỡ ngực nên ít mượn lực lưng dưới.');
   X('db-shrug', 'Nhún vai tạ đơn (dumbbell shrug)', 'Vai', 'db', 12, 15, 'Đứng thẳng, hai tay buông tạ, nhún vai lên tai rồi hạ chậm; không xoay vai.');
   X('db-front-raise', 'Nâng vai trước tạ đơn (front raise)', 'Vai', 'db', 10, 15, 'Nâng tạ trước người đến ngang vai, không đung đưa thân, hạ chậm.');
-  X('db-kickback', 'Đá ra sau tay sau tạ đơn (kickback)', 'Tay sau', 'db', 12, 15, 'Cúi người, khuỷu sát thân, duỗi tay ra sau đến thẳng rồi gập lại chậm.');
   X('db-farmer', 'Xách tạ đi bộ (farmer walk)', 'Core', 'time', 30, 60, 'Mỗi tay một tạ nặng vừa, đứng thẳng vai hạ thấp, đi từng bước ngắn. Tốt cho lực cầm, vai và core.');
   X('db-calf', 'Nhón gót tạ đơn một chân (single-leg calf raise)', 'Bắp chân', 'db', 12, 20, 'Một tay cầm tạ, tay kia vịn tường, nhón gót lên cao nhất, hạ chậm. Đổi chân.');
   X('mr-leg-curl-band', 'Gập đùi sau với dây kháng lực nằm sấp', 'Chân', 'bw', 12, 20, 'Nằm sấp, móc dây vào cổ chân, gập gót về phía mông, siết đùi sau, hạ chậm.');
@@ -2182,11 +2181,11 @@ const MARKERS = [
   X('mr-smith-incline', 'Đẩy ngực dốc lên trên Smith (Smith incline press)', 'Ngực', 'machine', 8, 12, 'Ghế dốc 30 đến 45 độ, hạ thanh xuống ngực trên (gần xương đòn), khuỷu khoảng 45 độ so với thân. Gài chốt an toàn.');
   X('mr-barbell-bench', 'Đẩy ngực tạ đòn nằm ngang (barbell bench press)', 'Ngực', 'machine', 6, 10, 'Đặt thanh trên móc J, thanh an toàn thấp hơn ngực. Chân đạp sàn, bả vai siết, hạ thanh chạm ngực dưới rồi đẩy. Nên tập có người bảo hộ hoặc dùng thanh an toàn.');
   X('mr-db-bench', 'Đẩy ngực tạ đơn nằm (dumbbell bench press)', 'Ngực', 'db', 8, 12, 'Nằm ghế phẳng, hạ hai tạ ngang ngực, khuỷu 45 độ, đẩy lên khép nhẹ. Kiểm soát lúc hạ.');
-  X('mr-db-incline', 'Đẩy ngực tạ đơn ghế dốc (incline dumbbell press)', 'Ngực', 'db', 8, 12, 'Ghế dốc 30 độ, đẩy tạ lên trên ngực trên, không nhún vai. Hạ chậm 2 đến 3 giây.');
+  X('mr-db-incline', 'Đẩy ngực trên tạ đơn ghế dốc 30–45° (incline dumbbell press)', 'Ngực', 'db', 8, 12, 'Ghế dốc 30 đến 45 độ, đẩy tạ lên trên ngực trên, không nhún vai. Hạ chậm 2 đến 3 giây.');
   X('mr-db-fly', 'Ép ngực tạ đơn nằm (dumbbell fly)', 'Ngực', 'db', 10, 15, 'Khuỷu hơi gập cố định, mở tạ ra hai bên đến khi căng ngực, khép lại như ôm cây. Dùng tạ nhẹ.');
   X('db-incline-fly', 'Ép ngực trên tạ đơn ghế dốc (incline dumbbell fly)', 'Ngực', 'db', 10, 15, 'Ghế dốc 30 độ, khuỷu hơi gập cố định, mở tạ ra hai bên đến khi căng ngực trên rồi khép lại; tạ nhẹ, không hạ quá sâu.');
   X('db-incline-neutral', 'Đẩy ngực trên tạ đơn nắm trung lập (neutral-grip incline press)', 'Ngực', 'db', 8, 12, 'Ghế dốc 30 độ, hai lòng bàn tay hướng vào nhau, đẩy tạ lên; nhẹ cho vai hơn nắm úp.');
-  X('db-incline-low', 'Đẩy ngực trên tạ đơn ghế dốc thấp 15–30° (low-incline dumbbell press)', 'Ngực', 'db', 8, 12, 'Ghế dốc nhẹ, hạ tạ đến ngang ngực trên, đẩy lên khép nhẹ; kích hoạt ngực trên mà ít mượn vai trước.');
+  X('db-incline-low', 'Đẩy ngực trên tạ đơn ghế dốc thấp 15–20° (low-incline dumbbell press)', 'Ngực', 'db', 8, 12, 'Ghế dốc nhẹ, hạ tạ đến ngang ngực trên, đẩy lên khép nhẹ; kích hoạt ngực trên mà ít mượn vai trước.');
   X('db-incline-squeeze', 'Đẩy ngực trên ép tạ vào nhau (incline squeeze press)', 'Ngực', 'db', 10, 15, 'Ghế dốc, hai tạ ép chặt vào nhau suốt bài, đẩy lên và hạ chậm; siết ngực liên tục.');
   X('db-incline-alt', 'Đẩy ngực trên tạ đơn luân phiên từng tay (alternating incline press)', 'Ngực', 'db', 8, 12, 'Ghế dốc, đẩy từng tay xen kẽ trong khi tay kia giữ tạ ở trên; giữ thân cố định.');
   X('db-incline-pullover', 'Kéo tạ đơn qua đầu trên ghế dốc (incline dumbbell pullover)', 'Ngực', 'db', 10, 15, 'Nằm ghế dốc, hai tay giữ một tạ, hạ ra sau đầu với khuỷu hơi gập rồi kéo về; mở lồng ngực, dừng nếu đau vai.');
@@ -2195,21 +2194,20 @@ const MARKERS = [
   X('mr-cable-fly-high-low', 'Ép ngực cáp từ cao xuống thấp (high-to-low fly)', 'Ngực', 'machine', 10, 15, 'Ròng rọc cao nhất, kéo hai tay chéo xuống trước bụng dưới. Nhấn ngực dưới, thân hơi nghiêng trước.');
   X('mr-lat-close', 'Kéo xà cáp tay hẹp, tay cầm chữ V (close-grip pulldown)', 'Lưng', 'machine', 8, 12, 'Ngồi vững, ngực ưỡn nhẹ, kéo tay cầm về ngực trên, khuỷu sát thân, siết lưng 1 giây rồi thả chậm.');
   X('mr-lat-underhand', 'Kéo xà cáp tay ngửa (underhand pulldown)', 'Lưng', 'machine', 8, 12, 'Tay ngửa rộng bằng vai, kéo xuống ngực trên. Dùng cả lưng và tay trước, không giật người.');
-  X('mr-cable-row-wide', 'Chèo cáp ngồi tay cầm rộng (seated cable row)', 'Lưng', 'machine', 8, 12, 'Ngồi thẳng, chân đạp bàn, kéo tay cầm về bụng, bả vai siết về sau, thả chậm cho căng lưng. Không ngả người quá nhiều.');
+  X('mr-cable-row-wide', 'Chèo cáp ngồi tay cầm rộng (seated cable row)', 'Lưng', 'machine', 8, 12, 'Ngồi thẳng, chân đạp bàn, nắm rộng hơn vai, khuỷu mở ra ngoài, kéo về bụng trên, siết bả vai, thả chậm. Vào lưng giữa và vai sau nhiều hơn kéo tay hẹp. Không ngả người quá nhiều.');
   X('mr-cable-row-single', 'Chèo cáp một tay (single-arm cable row)', 'Lưng', 'machine', 10, 12, 'Một tay cầm tay cầm D, thân thẳng, kéo khuỷu về sau sát sườn, xoay nhẹ thân khi kéo. Làm đủ hai bên.');
   X('mr-smith-row', 'Chèo thanh Smith cúi người (Smith bent-over row)', 'Lưng', 'machine', 8, 12, 'Cúi người 45 độ, lưng thẳng, kéo thanh về bụng dưới, khuỷu sát thân. Giữ cổ trung tính.');
   X('mr-barbell-row', 'Chèo tạ đòn cúi người (barbell row)', 'Lưng', 'machine', 6, 10, 'Gập hông, lưng phẳng, kéo thanh về rốn, siết bả vai. Nếu đau lưng dưới thì dùng Smith hoặc ghế tựa.');
   X('mr-rack-pull', 'Kéo tạ đòn từ mốc cao (rack pull)', 'Lưng', 'machine', 5, 8, 'Đặt thanh trên móc ngang gối, giữ lưng phẳng, đứng thẳng bằng hông, siết mông phía trên. Khởi đầu nhẹ.');
   X('mr-rdl-barbell', 'Deadlift chân thẳng tạ đòn (Romanian deadlift)', 'Lưng', 'machine', 8, 12, 'Thanh sát đùi, đẩy hông ra sau, gối hơi gập, hạ đến dưới gối, lưng phẳng, đứng lên bằng hông.');
   X('mr-chinup', 'Hít xà tay ngửa (chin-up)', 'Lưng', 'bw', 4, 10, 'Tay ngửa rộng bằng vai, kéo cằm qua xà, hạ chậm. Dùng dây hỗ trợ hoặc nhảy lên nếu chưa đủ sức.');
-  X('mr-hang', 'Treo người trên xà (dead hang)', 'Lưng', 'time', 20, 45, 'Treo hai tay, bả vai kéo nhẹ xuống, thở đều. Tốt cho cổ tay, vai và lực nắm.');
+  X('mr-hang', 'Treo người trên xà (dead hang)', 'Lưng', 'time', 20, 45, 'Treo hai tay, thân thả lỏng, thở đều (khác bài treo chủ động là không cần kéo bả vai xuống). Dừng nếu vai đau. Tốt cho cổ tay, vai và lực nắm.');
   X('hang-active', 'Treo xà chủ động, kéo bả vai xuống (active hang)', 'Lưng', 'time', 15, 40, 'Treo hai tay, chủ động kéo bả vai xuống và ra sau, khuỷu thẳng, thở đều. Dừng khi tay mỏi hoặc vai đau.');
   X('hang-scap', 'Kéo bả vai trên xà (scapular pull-up)', 'Lưng', 'bw', 6, 12, 'Treo hai tay, giữ khuỷu thẳng, chỉ kéo bả vai xuống để người nhích lên vài cm, rồi thả chậm. Làm nền cho hít xà.');
   X('mr-cable-shrug', 'Nhún vai cáp (cable shrug)', 'Vai', 'machine', 12, 15, 'Ròng rọc thấp, tay cầm hai bên, nhún vai thẳng lên tai, giữ 1 giây, thả chậm.');
   X('mr-smith-press', 'Đẩy vai ngồi trên Smith (Smith shoulder press)', 'Vai', 'machine', 8, 12, 'Ghế dựng gần thẳng đứng, hạ thanh đến ngang cằm rồi đẩy lên, không ưỡn lưng. Gài chốt an toàn.');
   X('mr-smith-press-back', 'Đẩy vai sau gáy ngồi trên Smith (Smith behind-the-neck press)', 'Vai', 'machine', 8, 12, 'Ghế dựng thẳng, nắm rộng hơn vai, hạ thanh xuống đến ngang tai/gáy (không sâu hơn), đầu hơi chúi trước, đẩy lên thẳng. Gài chốt an toàn, tạ nhẹ, dừng ngay nếu đau hoặc kẹt vai.');
   X('mr-db-press', 'Đẩy vai tạ đơn ngồi (dumbbell shoulder press)', 'Vai', 'db', 8, 12, 'Ghế thẳng đứng, đẩy hai tạ lên trên đầu, khuỷu hơi trước thân, hạ chậm đến ngang tai.');
-  X('mr-cable-lateral', 'Nâng vai bên cáp một tay (cable lateral raise)', 'Vai', 'machine', 12, 15, 'Ròng rọc thấp, tay xa ròng rọc cầm tay cầm, nâng ngang vai với khuỷu hơi gập, hạ chậm. Làm đủ hai bên.');
   X('mr-cable-front', 'Nâng vai trước cáp (cable front raise)', 'Vai', 'machine', 10, 15, 'Quay lưng vào ròng rọc thấp, kéo dây thừng hoặc thanh thẳng lên ngang mắt, không đung đưa.');
   X('mr-cable-reardelt', 'Mở vai sau cáp bắt chéo (cable rear delt fly)', 'Vai', 'machine', 12, 15, 'Hai ròng rọc ngang vai, tay phải nắm dây trái và ngược lại, kéo mở rộng sang hai bên với khuỷu hơi gập.');
   X('rd-db-fly', 'Dang tay vai sau cúi người (bent-over rear delt fly)', 'Vai', 'db', 12, 20, 'Cúi người lưng thẳng, tạ nhẹ, khuỷu hơi gập, dang tay lên ngang vai, siết bả vai; không vung người.');
@@ -2222,7 +2220,6 @@ const MARKERS = [
   X('rd-upright-wide', 'Kéo thanh đứng nắm rộng (wide upright row)', 'Vai', 'machine', 10, 15, 'Nắm rộng hơn vai, kéo thanh đến ngang ngực, khuỷu cao hơn tay, dừng nếu đau vai.');
   X('mr-cable-upright', 'Kéo thẳng đứng cáp (cable upright row)', 'Vai', 'machine', 10, 15, 'Thanh thẳng ròng rọc thấp, kéo lên đến ngang ngực, khuỷu cao hơn tay, không nâng quá cao nếu đau vai.');
   X('mr-cable-extrot', 'Xoay ngoài vai cáp (cable external rotation)', 'Vai', 'machine', 12, 15, 'Ròng rọc ngang khuỷu, khuỷu sát sườn, xoay cẳng tay ra ngoài, tạ rất nhẹ. Tốt cho khớp vai.');
-  X('mr-cable-curl-bar', 'Cuốn tay trước cáp thanh thẳng/cong (cable curl)', 'Tay trước', 'machine', 10, 15, 'Ròng rọc thấp, khuỷu sát thân, cuốn lên đến ngực, hạ chậm. Không đung đưa người.');
   X('mr-cable-hammer', 'Cuốn tay trước cáp dây thừng kiểu búa (rope hammer curl)', 'Tay trước', 'machine', 10, 15, 'Dây thừng ròng rọc thấp, hai bàn tay đối nhau, cuốn lên rồi tách dây ra cuối. Nhấn cơ cánh tay trước.');
   X('mr-cable-curl-high', 'Cuốn tay trước cáp ròng rọc cao (double biceps pose)', 'Tay trước', 'machine', 10, 15, 'Hai ròng rọc ngang vai, đứng giữa, cuốn hai tay về hai bên đầu như tư thế khoe bắp, siết 1 giây.');
   X('mr-barbell-curl', 'Cuốn tạ đòn (barbell curl)', 'Tay trước', 'machine', 8, 12, 'Đứng thẳng, khuỷu sát thân, cuốn lên ngực, hạ chậm. Không ngả người ra sau.');

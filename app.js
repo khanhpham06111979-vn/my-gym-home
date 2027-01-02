@@ -27,13 +27,23 @@ const defaults = () => ({
   routines: JSON.parse(JSON.stringify(DEFAULT_ROUTINES)), customEx: [],
   sessions: [], cardio: [], body: [], food: {}, water: {}, active: null, updated: 0, health: { records: [], imaging: [], notes: [], recheck: '' }, reportSeen: '', adapt: [], doctorNotes: '', lastQty: {}, favs: [], meals: [], bands: {}, onboarded: false, syncName: '', sleep: [], sleepNow: null, c25k: { idx: 0, log: [] }, program: null, waterLog: {}, seeded: ['home', 'arms'], equip: { dbOpts: [5, 10, 15], dbBar: 0 },
 });
+/* Bài trùng đã gộp: mã cũ → mã giữ lại. Chuyển buổi mẫu, lịch sử, buổi đang tập và video riêng; giữ mọi set, mã cũ ghi ở "was". */
+const EX_MERGE = { 'db-kickback': 'db-kick', 'mr-cable-lateral': 'lateral-raise', 'mr-cable-curl-bar': 'biceps-curl' };
 let S = load(); migrate();
 function load() {
   try { const d = JSON.parse(localStorage.getItem(KEY)); if (d) { const b = defaults(); return { ...b, ...d, profile: { ...b.profile, ...d.profile }, remind: { ...b.remind, ...d.remind }, deload: { ...b.deload, ...d.deload }, health: { ...b.health, ...d.health }, seeded: d.seeded || [], equip: { ...b.equip, ...d.equip }, onboarded: d.onboarded !== false }; } } catch (e) {}
   return defaults();
 }
+function mergeEx() {
+  let ch = false;
+  const fix = (list, hist) => { if (!Array.isArray(list) || !list.some(e => EX_MERGE[e.id])) return list; ch = true; const out = [];
+    list.forEach(e => { const to = EX_MERGE[e.id], n = to ? { ...e, id: to, ...(hist ? { was: e.id } : {}) } : e, old = Object.values(EX_MERGE).includes(n.id) && out.find(x => x.id === n.id); if (!old) return out.push(n); if (hist) { old.sets = [...old.sets, ...n.sets]; delete old.col; } else old.sets = Math.max(old.sets, n.sets); }); return out; };
+  S.routines.forEach(r => { r.ex = fix(r.ex, false); }); S.sessions.forEach(x => { x.exs = fix(x.exs, true); }); if (S.active) S.active.exs = fix(S.active.exs, true);
+  const v = S.exVid; if (v) for (const o in EX_MERGE) if (v[o]) { if (!v[EX_MERGE[o]]) v[EX_MERGE[o]] = v[o]; delete v[o]; ch = true; }
+  return ch;
+}
 function migrate() {
-  S.seeded = S.seeded || []; let ch = false;
+  S.seeded = S.seeded || []; let ch = mergeEx();
   DEFAULT_ROUTINES.filter(r => r.seed).forEach(r => { if (S.seeded.includes(r.id)) return; if (!S.routines.some(x => x.id === r.id)) S.routines.push(JSON.parse(JSON.stringify(r))); S.seeded.push(r.id); ch = true; });
   if (ch) { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 }
@@ -2651,6 +2661,7 @@ const A = {
   dayNext() { if (foodDay < dk()) { foodDay = dk(new Date(foodDay + 'T12:00').getTime() + DAY); rerender(); } },
   addEx2() {
     const n = $('#x-n').value.trim(); if (!n) return toast('Nhập tên bài');
+    const nm = t => fold(t).trim(), same = allEx().find(e => nm(e.name) === nm(n) || nm(e.name.replace(/ \(.*/, '')) === nm(n)); if (same && !confirm(`App đã có bài “${same.name}” (${same.g}). Tạo thêm sẽ bị trùng và lịch sử tách làm hai. Vẫn tạo?`)) return;
     const type = $('#x-t').value; S.customEx.push({ id: 'c-' + uid(), name: n, g: $('#x-g').value.trim() || 'Khác', type, min: type === 'time' ? 30 : 8, max: type === 'time' ? 90 : 12, cue: 'Bài tự thêm.' }); save(); rerender();
   },
   export() {
