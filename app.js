@@ -159,7 +159,7 @@ function vHome() {
     <div class="row mt"><button class="btn" data-a="start" data-id="${nx.id}">Bắt đầu</button><a class="btn" href="#/train" style="background:transparent;color:var(--acc-ink);border:1px solid var(--acc-ink)">Chọn buổi khác</a></div></div>`;
   }
   return `<div class="sub">${hi}${p.name ? ', ' + esc(p.name) : ''}</div><h1>Hôm nay</h1>${hubCard()}${top}
-  ${readyCard()}${programBanner()}${reportBanner()}${adaptBanner()}${sleepCard()}${nextCard()}${healthCard()}${todayCard()}${trkQuick()}${goutHome()}${clHome()}
+  ${backupCard()}${readyCard()}${programBanner()}${reportBanner()}${adaptBanner()}${sleepCard()}${nextCard()}${healthCard()}${todayCard()}${trkQuick()}${goutHome()}${clHome()}
   <h2>Tuần này</h2><div class="card"><div class="row"><div class="dots">${dots}</div><span class="sp"></span><b>${w.sessions}/${p.weeklyGoal} buổi tạ</b></div>
   <div class="sub mt">Chạy/cardio: ${round(w.km, 1)} km · ${Math.round(w.cardioMin)} phút · Chuỗi tuần đạt mục tiêu: ${weekStreak()} 🔥</div></div>
   <h2>Dinh dưỡng hôm nay</h2><a class="card" href="#/food" style="display:block"><div class="row"><b>${Math.round(ft.k)}</b><span class="sub">/ ${t.kcal} kcal</span><span class="sp"></span><b>${Math.round(ft.p)}</b><span class="sub">/ ${t.protein}g đạm</span></div>
@@ -167,6 +167,13 @@ function vHome() {
   <div class="grid2"><a class="stat" href="#/body"><b>${cur ? cur + ' kg' : '—'}</b><span>Cân nặng${diff !== null ? ' · ' + (diff > 0 ? '+' : '') + diff + ' kg/4 tuần' : ''}</span></a>
   <a class="stat" href="#/cardio"><b>+ Cardio</b><span>Ghi buổi chạy</span></a></div>
   <h2>Thời tiết Việt Nam</h2>${wxMapCard()}<div class="card mt"><div class="sub">💡 Gợi ý</div>${esc(tip)}</div>`;
+}
+
+// Dữ liệu chỉ nằm trong trình duyệt: nhắc sao lưu nếu chưa bật đồng bộ và đã quá 30 ngày.
+function backupCard() {
+  if (SY.token || Object.keys(S.food).length + S.sessions.filter(x => !x.demo).length < 7) return '';
+  if (S.bkAt && Date.now() - S.bkAt < 30 * DAY || S.bkSnooze && Date.now() - S.bkSnooze < 7 * DAY) return '';
+  return `<div class="warn"><b>💾 ${S.bkAt ? 'Đã ' + Math.floor((Date.now() - S.bkAt) / DAY) + ' ngày chưa sao lưu' : 'Chưa có bản sao lưu nào được ghi nhận'}</b><div class="sub">Dữ liệu chỉ nằm trong trình duyệt này. Xoá dữ liệu duyệt web hoặc đổi máy là mất hết.</div><div class="row mt"><button class="btn sm pri" data-a="export">Xuất sao lưu</button><button class="btn sm" data-a="bkLater">Nhắc sau 7 ngày</button></div></div>`;
 }
 
 function todayCard() {
@@ -807,13 +814,36 @@ function fmUpdate(src) {
   const sb = $('#fm-sub'); if (sb) { const mm = num(q.value), tt = $('#fm-t') ? hm($('#fm-t').value || '0:0') : 0, ps = []; if (f.caf) ps.push(`☕ ≈ ${Math.round(f.caf * mm)} mg caffeine${tt >= 14 * 60 ? '. Caffeine sau 14h có thể làm khó ngủ, nhất là nếu bạn đi ngủ trước 23h.' : '.'}`); if (f.eth) ps.push(`🍺 ≈ ${round(f.eth * mm / 10, 1)} đơn vị cồn (1 đơn vị = 10 g cồn nguyên chất).`); if (purineOn() && f.pu != null) { const v = f.pu * mm; ps.push(`🧪 ≈ ${Math.round(v)} mg purin (mức ${PUL[puLevel(v)].toLowerCase()})`); } sb.hidden = !ps.length; sb.innerHTML = ps.map(esc).join('<br>'); }
   const m = num(q.value); $('#fm-pre').innerHTML = f.w ? `<b>${round(f.g * m)} ml nước</b>` : `<b>${Math.round(f.k * m)} kcal</b><span> · ${round(f.p * m, 1)}g đạm${f.c != null ? ` · bột ${round(f.c * m)}g · béo ${round(f.f * m)}g · đường ${round(f.su * m)}g` : ''}</span>`;
 }
+// Từ đồng nghĩa vùng miền: chỉ dùng khi tìm nguyên văn không ra món nào.
+const FSYN = [['kho qua', 'muop dang'], ['dau hu', 'dau phu', 'tau hu'], ['dau phong', 'lac'], ['heo', 'lon'], ['rim', 'ram'], ['bap', 'ngo'], ['ca loc', 'ca qua'], ['trung', 'hot'], ['me', 'vung'], ['khom', 'dua', 'thom'], ['cha gio', 'nem ran'], ['banh trang', 'banh da']];
+const ed1 = (a, b) => { if (a === b) return true; if (Math.abs(a.length - b.length) > 1) return false; let i = 0; while (i < a.length && a[i] === b[i]) i++; return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i); };
+const fWords = t => fold(t).split(/[^a-z0-9]+/).filter(Boolean);
+function foodSyn(pool, q) {
+  const fq = ' ' + fWords(q).join(' ') + ' ', out = new Map();
+  FSYN.forEach(g => g.forEach(w => { if (fq.includes(' ' + w + ' ')) g.filter(x => x !== w).forEach(x => { const t = fWords(fq.replace(' ' + w + ' ', ' ' + x + ' ')); pool.forEach(f => { const h = fWords(f.n); if (t.every(k => h.includes(k))) out.set(f.n, f); }); }); }));
+  return [...out.values()];
+}
+function foodNear(pool, q) {
+  const t = fWords(q).filter(w => w.length > 1); if (!t.length) return [];
+  const raw = q.toLowerCase().normalize('NFC').split(/\s+/).filter(Boolean);
+  return pool.map(f => { const h = fWords(f.n.replace(/\(.*/, '')), hn = f.n.toLowerCase().normalize('NFC'); let s = 0, hit = 0; t.forEach(w => { if (h.includes(w)) { s += 2; hit++; } else if (w.length >= 4 && h.some(x => x.length >= 3 && ed1(w, x))) { s += 1; hit++; } }); raw.forEach(w => { if (w.length > 1 && hn.includes(w)) s += 0.5; }); return { f, r: hit / t.length, s: s - h.length * 0.05 }; }).filter(x => x.r >= 0.5).sort((a, b) => b.s - a.s).slice(0, 8).map(x => x.f);
+}
+let foodCap = 60;
 function foodButtons() {
-  const q = fold(foodQ); let all = foodPool().filter(f => !q || hitQ(f.n, q));
+  const q = fold(foodQ).trim(), raw = foodQ.trim(), pool = foodPool(); let all = pool.filter(f => !q || hitQ(f.n, q));
   if (foodCat === 'drink') all = all.filter(f => f.ml); else if (foodCat === 'alc') all = all.filter(f => f.alc); else if (foodCat === 'snack') all = all.filter(f => f.snk && !f.ml); else if (foodCat === 'mix') all = all.filter(f => f.mix); else if (foodCat === 'sf') all = all.filter(f => f.sf); else if (foodCat === 'flat') all = all.filter(f => blGood(f) && !f.w);
   if (foodCat === 'drink' && S.profile.noSugar) all = [...all].sort((x, y) => (y.sf ? 1 : 0) - (x.sf ? 1 : 0));
-  if (q) { const tk = fold(q).split(/\s+/).filter(Boolean), sc = f => { const ws = fold(f.n).split(/[^a-z0-9]+/).filter(Boolean); return tk.reduce((t, k) => t + (ws.includes(k) ? 3 : ws.some(w => w.startsWith(k)) ? 2 : 1), 0); }; all = [...all].sort((x, y) => sc(y) - sc(x)); }
+  if (q) { const tk = q.split(/\s+/).filter(Boolean), sc = new Map(all.map(f => { const ws = fWords(f.n); return [f, tk.reduce((t, k) => t + (ws.includes(k) ? 3 : ws.some(w => w.startsWith(k)) ? 2 : 1), 0)]; })); all = [...all].sort((x, y) => (x.mine ? 1 : 0) - (y.mine ? 1 : 0) || sc.get(y) - sc.get(x)); }
+  const btn = f => `<button class="btn sm" data-a="addFood" data-n="${esc(f.n)}" style="margin:3px 3px 0 0">${f.mine ? '⭐ ' : f.ua && uricHigh() ? '🌿 ' : ''}${esc(f.n)} · ${f.k}</button>`;
+  const own = `<div class="row mt" style="flex-wrap:wrap;gap:8px"><button class="btn sm pri" data-a="aiAsk" ${aiAskBusy ? 'disabled' : ''}>🤖 Ước tính “${esc(raw.slice(0, 40))}” bằng AI</button><button class="btn sm" data-a="ownFood">✏️ Tự nhập món này</button></div>`;
+  if (q && !all.length) {
+    const other = foodCat ? pool.filter(f => hitQ(f.n, q)) : [], syn = other.length ? other.slice(0, 12) : foodSyn(pool, raw).slice(0, 12), near = syn.length ? syn : foodNear(pool, raw);
+    return `<div class="sub"><b>${other.length ? 'Nhóm đang chọn không có món này. Có ở nhóm khác:' : syn.length ? 'Món cùng nghĩa, khác tên gọi:' : near.length ? 'Chưa có đúng món này. Gần giống nhất:' : 'Chưa có món này trong kho.'}</b></div>${near.map(btn).join('')}${own}`;
+  }
   const list = (q || foodCat) ? all : [...all.filter(f => !f.mine).slice(0, 14), ...all.filter(f => f.mine).slice(-8)];
-  return list.map(f => `<button class="btn sm" data-a="addFood" data-n="${esc(f.n)}" style="margin:3px 3px 0 0">${f.mine ? '⭐ ' : f.ua && uricHigh() ? '🌿 ' : ''}${esc(f.n)} · ${f.k}</button>`).join('') || '<span class="sub">Không có, hãy thêm món riêng bên dưới.</span>';
+  if (!list.length) return '<span class="sub">Nhóm này chưa có món nào.</span>';
+  const sys = list.filter(f => !f.mine), mine = list.filter(f => f.mine), rest = sys.length - foodCap;
+  return [...sys.slice(0, foodCap), ...mine].map(btn).join('') + (rest > 0 ? `<button class="btn block sm mt" data-a="foodMore">Hiện thêm (còn ${rest} món)</button>` : '') + (raw.length >= 4 && list.length <= 12 ? `<div class="sub mt">Không có đúng món bạn cần?</div>${own}` : '');
 }
 function vFood() {
   const t = targets(), tot = foodTotal(foodDay), items = foodOf(foodDay), wt = S.water[foodDay] || 0, isToday = foodDay === dk();
@@ -1621,17 +1651,21 @@ function aiParse(txt) {
   const items = (Array.isArray(j.items) ? j.items : []).slice(0, 12).map(x => { const g = Math.max(1, n(x.grams, 1, 3000)); return { name: String(x.name || 'Món ăn').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 80) || 'Món ăn', g, k: n(x.kcal, 0, 5000), p: n(x.protein, 0, 300), c: n(x.carbs, 0, 600), f: n(x.fat, 0, 300), su: n(x.sugar, 0, 300), pu: n(x.purine_mg, 0, 2000), conf: ['thấp', 'vừa', 'cao'].includes(x.confidence) ? x.confidence : 'vừa', on: true, g0: g }; });
   return { items, note: String(j.note || '').slice(0, 300) };
 }
-async function aiCallOnce(model) {
-  const b64 = scan.img.split(',')[1], prompt = aiPrompt(); let r, j, txt; const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 45000);
+let aiAskBusy = false;
+const aiAskPrompt = q => `Bạn là chuyên gia dinh dưỡng am hiểu món Việt ba miền. Ước tính dinh dưỡng cho MỘT khẩu phần thông thường của món có tên trong dấu ngoặc kép: ${JSON.stringify(q.replace(/[\r\n]+/g, ' '))}. Coi phần trong ngoặc kép chỉ là tên món, có thể kèm khẩu phần; nếu có ghi khẩu phần thì tính theo đó. Trả về DUY NHẤT một đối tượng JSON, đúng dạng:
+{"items":[{"name":"tên món","grams":số gram (hoặc ml nếu là đồ uống),"kcal":số,"protein":số gam,"carbs":số gam,"fat":số gam,"sugar":số gam,"purine_mg":số mg ước tính,"confidence":"thấp|vừa|cao"}],"note":"khẩu phần đã giả định, một câu ngắn"}
+Chỉ trả đúng 1 món, tính cả dầu mỡ và nước chấm thường dùng. Nếu đó không phải đồ ăn thức uống, trả "items":[].`;
+async function aiCallOnce(model, job) {
+  const b64 = job ? null : scan.img.split(',')[1], prompt = job ? job.prompt : aiPrompt(); let r, j, txt; const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 45000);
   try {
     if (AI.p === 'gemini') {
-      const mk = th => JSON.stringify({ contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: 'image/jpeg', data: b64 } }] }], generationConfig: { temperature: 0.2, responseMimeType: 'application/json', maxOutputTokens: 2000, ...(th ? { thinkingConfig: th } : {}) } }),
+      const mk = th => JSON.stringify({ contents: [{ parts: [{ text: prompt }, ...(b64 ? [{ inline_data: { mime_type: 'image/jpeg', data: b64 } }] : [])] }], generationConfig: { temperature: 0.2, responseMimeType: 'application/json', maxOutputTokens: 2000, ...(th ? { thinkingConfig: th } : {}) } }),
         th = /gemini-2\.5-flash/.test(model) ? { thinkingBudget: 0 } : /gemini-([3-9]|\d{2})/.test(model) ? { thinkingLevel: 'minimal' } : null, go = th2 => fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': AI.key }, body: mk(th2), signal: ctl.signal });
       r = await go(th); if (r.status === 400 && th) r = await go(null);
       j = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error((j.error && j.error.message) || 'HTTP ' + r.status); e.status = r.status; throw e; }
       txt = (((j.candidates || [])[0] || {}).content || {}).parts; txt = (txt || []).map(p => p.text || '').join('');
     } else {
-      r = await fetch('https://api.anthropic.com/v1/messages', { signal: ctl.signal, method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': AI.key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }, body: JSON.stringify({ model, max_tokens: 1200, messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: b64 } }, { type: 'text', text: prompt }] }] }) });
+      r = await fetch('https://api.anthropic.com/v1/messages', { signal: ctl.signal, method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': AI.key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }, body: JSON.stringify({ model, max_tokens: 1200, messages: [{ role: 'user', content: [...(b64 ? [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: b64 } }] : []), { type: 'text', text: prompt }] }] }) });
       j = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error((j.error && j.error.message) || 'HTTP ' + r.status); e.status = r.status; throw e; }
       txt = (j.content || []).map(c => c.text || '').join('');
     }
@@ -1653,15 +1687,15 @@ async function aiModelList(lite = false) {
 }
 const aiPickModel = async () => (await aiModelList())[0];
 const aiWait = ms => new Promise(r => setTimeout(r, ms)), AI_BUSY = [500, 502, 503, 504];
-async function aiTry(m) { for (let i = 0; i < 3; i++) { try { return await aiCallOnce(m); } catch (e) { if (!AI_BUSY.includes(e.status) || i === 2) throw e; await aiWait(1500 * (i + 1)); } } }
-async function aiScanCall() {
+async function aiTry(m, job) { for (let i = 0; i < 3; i++) { try { return await aiCallOnce(m, job); } catch (e) { if (!AI_BUSY.includes(e.status) || i === 2) throw e; await aiWait(1500 * (i + 1)); } } }
+async function aiScanCall(job) {
   const first = AI.model || AI_DEF[AI.p];
-  try { return await aiTry(first); }
+  try { return await aiTry(first, job); }
   catch (e0) {
     if (!(e0.status === 404 || e0.status === 429 || AI_BUSY.includes(e0.status))) throw e0;
     let list; try { list = await aiModelList(true); } catch (e) { throw e0; }
     for (const m of list.filter(x => x !== first).slice(0, 4)) {
-      try { const r = await aiTry(m); scan.picked = m; if (e0.status === 404) { AI.model = m; aiSave(); } return r; } catch (e) { if (e.status === 401 || e.status === 403) throw e; }
+      try { const r = await aiTry(m, job); scan.picked = m; if (e0.status === 404) { AI.model = m; aiSave(); } return r; } catch (e) { if (e.status === 401 || e.status === 403) throw e; }
     }
     throw e0;
   }
@@ -2492,7 +2526,29 @@ const A = {
   addFood(el) {
     openFood(el.dataset.n);
   },
-  cat(el) { foodCat = el.dataset.c; rerender(); },
+  cat(el) { foodCat = el.dataset.c; foodCap = 60; rerender(); },
+  foodMore() { foodCap += 120; $('#flist').innerHTML = foodButtons(); },
+  ownFood() { const n = $('#f-n'); n.value = foodQ.trim(); n.scrollIntoView({ block: 'center' }); $('#f-k').focus(); },
+  async aiAsk() {
+    const q = foodQ.trim().slice(0, 120); if (!q || aiAskBusy) return;
+    if (!AI.key) return modal(`<h3>Cần khoá API để dùng AI</h3><div class="sub">Cài một lần khoảng 3 phút, Google Gemini có hạn mức miễn phí. Sau đó gõ tên món nào chưa có, AI sẽ ước tính calo, đạm, purin cho bạn.</div><a class="btn pri block mt" href="#/scan" data-a="closeModal">Mở phần cài đặt</a><button class="btn ghost block" data-a="closeModal">Để sau</button>`);
+    aiAskBusy = true; const day = foodDay; modal(`<h3>${esc(q)}</h3><div class="sub" id="aq-wait">⏳ AI đang ước tính (tối đa 45 giây)...</div><button class="btn ghost block mt" data-a="closeModal">Huỷ</button>`);
+    const open = () => !!$('#aq-wait');
+    try {
+      const r = await aiScanCall({ prompt: aiAskPrompt(q) }), x = r.items[0]; if (!open()) return;
+      if (!x || !x.k && !x.g) { modal(`<h3>AI không nhận ra món này</h3><div class="sub">Thử ghi rõ hơn, ví dụ “canh chua cá lóc 1 tô”, hoặc tự nhập số liệu.</div><button class="btn pri block mt" data-a="closeModal">Đóng</button>`); return; }
+      const fld = (id, l, v, d = 1) => `<div><label>${l}</label><input id="aq-${id}" inputmode="decimal" value="${round(v, d)}"></div>`;
+      modal(`<h3>🤖 Kết quả ước tính</h3><label>Tên món</label><input id="aq-n" value="${esc(q)}"><div class="grid3">${fld('g', 'Gam (ml)', x.g, 0)}${fld('k', 'kcal', x.k, 0)}${fld('p', 'Đạm (g)', x.p)}</div><div class="grid3">${fld('c', 'Bột (g)', x.c)}${fld('f', 'Béo (g)', x.f)}${fld('su', 'Đường (g)', x.su)}</div><div class="grid2">${fld('pu', 'Purin (mg)', x.pu, 0)}<div><label>Giờ ăn</label><input id="aq-t" type="time" value="${nowT()}"></div></div><div class="sub mt">Độ tin cậy: ${x.conf}.${r.note ? ' ' + esc(r.note) : ''} Số do AI ước tính, hãy sửa nếu thấy không hợp lý. Không tính cồn: rượu bia nên ghi ở mục Thuốc và rượu bia.</div><button class="btn pri block mt" data-a="aqSave" data-day="${day}" data-eat="1">Lưu và thêm vào ${dayLabel(day).toLowerCase()}</button><button class="btn block" data-a="aqSave" data-day="${day}">Chỉ lưu vào Món của tôi</button><button class="btn ghost block" data-a="closeModal">Bỏ</button>`);
+    } catch (e) { if (open()) modal(`<h3>Chưa ước tính được</h3><div class="ins warn"><b>${esc(e && e.message === 'parse' ? 'AI trả về kết quả khó đọc. Hãy thử lại.' : aiErr(e))}</b></div><button class="btn pri block mt" data-a="aiAsk">Thử lại</button><button class="btn ghost block" data-a="closeModal">Đóng</button>`); }
+    finally { aiAskBusy = false; const l = $('#flist'); if (l) l.innerHTML = foodButtons(); }
+  },
+  aqSave(el) {
+    const v = id => Math.max(0, num($('#aq-' + id).value) || 0), b = $('#aq-n').value.trim().slice(0, 80), k = Math.round(v('k')), p = round(v('p'), 1), g = Math.round(v('g')); if (!b || !k) return toast('Cần tên món và kcal');
+    let n = b, i = 2; while (foodPool().some(f => f.n.toLowerCase() === n.toLowerCase())) n = b + ' (' + i++ + ')';
+    const t = $('#aq-t').value || nowT(); S.customFoods.push({ n, k, p, ...(g ? { g } : {}), pu: Math.round(v('pu')), c: round(v('c'), 1), f: round(v('f'), 1), su: round(v('su'), 1) });
+    if (el.dataset.eat) (S.food[el.dataset.day] = S.food[el.dataset.day] || []).push({ n, k, p, t, q: 1, ...(g ? { sg: g, gr: g } : {}) });
+    foodQ = ''; save(); closeModal(); toast(el.dataset.eat ? 'Đã thêm ' + n : 'Đã lưu vào Món của tôi'); rerender();
+  },
   foodAdd() {
     const f = foodSel, gi = $('#fm-g'); let q = gi ? num(gi.value) / f.g : num($('#fm-q').value); if (!f || q <= 0) return toast('Nhập số lượng');
     if (f.w) { waterAdd(Math.round(q * f.g), $('#fm-t').value || nowT()); save(); closeModal(); toast('Đã cộng ' + Math.round(q * f.g) + ' ml nước'); rerender(); return; }
@@ -2521,8 +2577,9 @@ const A = {
     const type = $('#x-t').value; S.customEx.push({ id: 'c-' + uid(), name: n, g: $('#x-g').value.trim() || 'Khác', type, min: type === 'time' ? 30 : 8, max: type === 'time' ? 90 : 12, cue: 'Bài tự thêm.' }); save(); rerender();
   },
   export() {
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: 'application/json' })); a.download = 'my-gym-home-' + dk() + '.json'; a.click();
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: 'application/json' })); a.download = 'my-gym-home-' + dk() + '.json'; a.click(); S.bkAt = Date.now(); save(); toast('Đã xuất file sao lưu'); rerender();
   },
+  bkLater() { S.bkSnooze = Date.now(); save(); rerender(); },
   demo() {
     if (S.sessions.some(s => s.demo)) { ['sessions', 'cardio', 'body'].forEach(k => S[k] = S[k].filter(x => !x.demo)); } else demoData();
     save(); rerender();
@@ -2694,7 +2751,7 @@ function onInput(e, committed) {
   else if (k === 'pq') { pickQ = el.value; $('#plist').innerHTML = pickList(pickQ.trim() ? exSearch(pickQ) : allEx()); }
   else if (committed && k === 'hday') { histDay = el.value || ''; rerender(); }
   else if (k === 'tq') { trainQ = el.value; $('#tlist').innerHTML = trainSearch(); }
-  else if (k === 'fq') { foodQ = el.value; $('#flist').innerHTML = foodButtons(); }
+  else if (k === 'fq') { foodQ = el.value; foodCap = 60; $('#flist').innerHTML = foodButtons(); }
   else if (committed && k === 'pf') { const f = el.dataset.f; S.profile[f] = el.dataset.s ? el.value : num(el.value); S.profile.weight = S.profile.weight || 70; save(); const t = targets(); if ($('#tg-k')) { $('#tg-k').textContent = t.kcal; $('#tg-t').textContent = t.tdee; $('#tg-p').textContent = t.protein + 'g'; } }
   else if (committed && k === 'photo') {
     const fl = el.files[0]; if (!fl) return; const label = $('#ph-label').value;
@@ -2822,6 +2879,7 @@ function schedNotif() {
   notifT = setTimeout(async () => { if (S.sessions.some(s => dk(s.date) === dk())) return;
     try { const reg = await navigator.serviceWorker.getRegistration(); const o = { body: 'Đến giờ tập rồi! Mở My Gym Home để bắt đầu.', icon: 'icons/icon-192.png' }; reg ? reg.showNotification('FitTrack', o) : new Notification('FitTrack', o); } catch (e) {} }, ms);
 }
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 /* ---------- Khoá ứng dụng (mật khẩu, vân tay) ---------- */
 const LKEY = 'mgh-lock-v1';

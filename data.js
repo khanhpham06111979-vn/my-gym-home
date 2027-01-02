@@ -1370,6 +1370,9 @@ const FOODS = [
   { n: 'Canh chua thịt (1 tô)', g: 400, k: 170, p: 12, snk: 1, pu: 85, c: 15, f: 6.9, su: 5 },
   { n: 'Canh rau củ hầm xương (1 tô)', g: 350, k: 130, p: 8, snk: 1, pu: 70, c: 14, f: 4.7, su: 4 },
   { n: 'Canh su su cà rốt thịt (1 tô)', g: 350, k: 120, p: 8, snk: 1, pu: 65, c: 12, f: 4.4, su: 4 },
+  { n: 'Tôm đất ram thịt ba chỉ (1 phần 150g)', g: 150, k: 375, p: 28, pu: 180, c: 9, f: 25.2, su: 4 },
+  { n: 'Tôm đất ram thịt ba chỉ, kèm cơm (1 chén cơm + 100g)', g: 300, k: 450, p: 24, pu: 125, c: 56, f: 14.4, su: 3 },
+  { n: 'Canh khổ qua cá thác lác (1 chén nhỏ)', g: 200, k: 85, p: 7, pu: 50, c: 7, f: 3.2, su: 1 },
   { n: 'Hủ tiếu khô xương ống heo viên (1 dĩa)', g: 450, k: 560, p: 24, snk: 1, pu: 230, c: 45.0, f: 31.6, su: 1.4 },
   { n: 'Canh đầu cá ngát nấu cà chua, giá (1 tô)', g: 450, k: 170, p: 21, snk: 1, pur: 1, pu: 220, c: 9.0, f: 5.6, su: 2.2 },
   { n: 'Canh đầu cá ngát nấu cà chua, giá (1 chén)', g: 300, k: 115, p: 14, snk: 1, pur: 1, pu: 150, c: 6.0, f: 3.9, su: 1.5 },
@@ -2061,6 +2064,9 @@ const FOODS = [
   { n: 'Salad đậu gà, rau (1 phần)', g: 300, k: 350, p: 16, pu: 141, c: 21.5, f: 22.2, su: 2.6 },
   { n: 'Đậu hũ chiên giòn chấm tương (1 phần)', g: 120, k: 260, p: 14, fry: 1, pu: 34, c: 15.3, f: 15.9, su: 0.5 },
 ];
+// Món mặn ăn với cơm không thuộc nhóm "Ăn sáng, ăn vặt"; purin từ 150 mg (mức Cao) luôn có cờ.
+const MAIN_DISH = /^(Canh|Lẩu|Rau(?! câu)|Cá(?! viên| khô)|Tép|Tôm(?! khô \()|Thịt|Gà (?!rán)|Vịt|Bò (?=xào|nhúng|lá|tơ|né)|Mực (?!một|khô)|Nghêu|Đậu (?=hũ|phụ|bắp)|Cà (?=tím|pháo|ri)|Cải|Nấm|Măng|Su su|Bầu|Bí|Mướp|Khổ qua|Giá|Củ (?=cải|sen)|Dưa (?=chua|cải|muối|món)|Hoa|Ngọn|Đọt|Lươn|Ếch|Sườn|Da cá|Sụn cá|Bông|Chuột|Huyết|Móng|Giò heo|Chay:|Cơm (?!tấm|cháy|lam|nắm))(?=[\s:]|$|(?<=\s))/;
+FOODS.forEach(f => { if (f.snk && !f.ml && MAIN_DISH.test(f.n)) delete f.snk; if (f.pu >= 150) f.pur = 1; });
 
 // MET cho cardio (ước tính kcal = MET × kg × giờ); chạy bộ tính riêng theo km
 const CARDIO_TYPES = [
