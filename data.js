@@ -50,7 +50,7 @@ const EXERCISES = [
   { id: 'db-row', name: 'Kéo tạ đơn một tay (one-arm row)', g: 'Lưng', type: 'db', min: 8, max: 12, w0: 15, img: 'img/dumbbell.webp', cue: 'Một tay và một gối chống lên ghế, lưng phẳng, kéo tạ về hông bằng lưng (khuỷu dẫn đầu), hạ chậm. Mỗi tay một lượt. Trước khi tập, vặn chặt ốc khoá đĩa ở hai đầu đòn.' },
   { id: 'db-lateral', name: 'Nâng vai bên tạ đơn', g: 'Vai', type: 'db', min: 12, max: 20, w0: 5, img: 'img/dumbbell.webp', cue: 'Khuỷu hơi cong, nâng tạ sang bên đến ngang vai, hạ chậm. Dùng tạ nhẹ, không nhún người. Trước khi tập, vặn chặt ốc khoá đĩa ở hai đầu đòn.' },
   { id: 'db-goblet', name: 'Goblet squat (ôm tạ trước ngực)', g: 'Chân', type: 'db', min: 10, max: 15, w0: 15, img: 'img/dumbbell.webp', cue: 'Ôm một đầu tạ sát ngực, ngồi xuống sâu vừa sức, lưng thẳng, gối theo hướng mũi chân, đứng lên bằng gót. Trước khi tập, vặn chặt ốc khoá đĩa ở hai đầu đòn.' },
-  { id: 'leg-raise', name: 'Nâng chân (core dưới)', g: 'Core', type: 'bw', min: 8, max: 15, cue: 'Lưng dán sát, hạ chân chậm.' },
+  { id: 'leg-raise', name: 'Nâng chân nằm (core dưới)', g: 'Core', type: 'bw', min: 8, max: 15, cue: 'Nằm ngửa, tay dưới hông, nâng hai chân thẳng lên rồi hạ chậm, lưng dưới dán sát sàn, không võng. Co gối nếu khó.' },
 ];
 
 const DEFAULT_ROUTINES = [
@@ -2306,7 +2306,6 @@ const MARKERS = [
   X('bear-crawl', 'Bò gấu', 'Core', 'time', 20, 40, 'Giữ gối cách sàn, bò tiến lùi chậm bằng tay chân đối diện, lưng phẳng như đặt ly nước trên lưng.');
   X('hollow-hold', 'Nằm co bụng giữ (hollow hold)', 'Core', 'time', 15, 40, 'Nằm ngửa, nâng vai và chân khỏi sàn, lưng dưới dán sàn. Co gối lại nếu lưng bị võng.');
   X('flutter-kick', 'Đá chân nằm (flutter kick)', 'Core', 'time', 20, 40, 'Nằm ngửa, tay dưới hông, chân thẳng nâng thấp, đá luân phiên nhỏ, lưng dưới dán sàn.');
-  X('leg-raise', 'Nâng chân nằm', 'Core', 'bw', 8, 15, 'Nằm ngửa, tay dưới hông, nâng hai chân thẳng lên rồi hạ chậm, lưng dưới không võng. Co gối nếu khó.');
   X('pb-ankle-hops', 'Nhún cổ chân (ankle hops)', 'Bắp chân', 'time', 20, 30, 'Nhún thấp bằng cổ chân, gối gần như thẳng, tiếp đất nhẹ. Tăng độ vững cổ chân.');
 })();
 
